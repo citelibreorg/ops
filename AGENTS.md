@@ -14,7 +14,14 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
 
 ## Toolchain
 
-- Maven ≥ 3.6 + Java ≥ 17 (enforcer). No `mvnw` wrapper, use `mvn`.
+- Maven ≥ 3.8 + Java ≥ 17 (enforcer; both required by Bundlebee 2.x). No `mvnw`
+  wrapper, use `mvn`.
+- Yupiik Bundlebee 2.0.0: `yupiik-bundlebee.version` in `pom.xml` and
+  `minBundlebeeVersion` in `bundlebee/manifest.json` — bump both together. The 1.0.32 →
+  2.0.0 switch changed nothing in the descriptors: `lint`, `list-alveoli` and `process`
+  render the same resources (only timestamps differ). Bundlebee 2.x renamed the
+  `kubeconfig` key to `bundlebee.kube.kubeconfig` (`-Dbundlebee.kube.kubeconfig=…` to
+  target another kubeconfig than the current context).
 - `pom.xml` only configures `bundlebee-maven-plugin` (no profile needed) and the
   license check (BSD 2-Clause header on `.properties/.xml/.yaml`, `validate` phase;
   `mvn license:format` fixes it).

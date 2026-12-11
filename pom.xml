@@ -63,7 +63,7 @@
         <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
         <!-- tools -->
-        <yupiik-bundlebee.version>1.0.32</yupiik-bundlebee.version>
+        <yupiik-bundlebee.version>2.0.0</yupiik-bundlebee.version>
 
         <!-- deployment -->
         <bundlebee.debug>false</bundlebee.debug>
@@ -91,7 +91,7 @@
                         <configuration>
                             <rules>
                                 <requireMavenVersion>
-                                    <version>3.6</version>
+                                    <version>3.8</version>
                                 </requireMavenVersion>
                                 <requireJavaVersion>
                                     <version>17</version>

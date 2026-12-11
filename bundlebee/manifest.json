@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/yupiik/bundlebee/gh-pages/generated/jsonschema/manifest.descriptor.json",
   "requirements": [
     {
-      "minBundlebeeVersion": "1.0.32"
+      "minBundlebeeVersion": "2.0.0"
     }
   ],
   "interpolateAlveoli": true,

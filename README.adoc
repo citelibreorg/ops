@@ -5,7 +5,7 @@ image:https://img.shields.io/github/license/citelibreorg/ops.svg[License]
 **CiteLibre** is the software suite provided by Lutece to help you implement a wide range of digital services ready for deployment with your brand image.
 The services (RendezVous, Service'EZ, Particip'EZ) are developed on the Lutece platform, pre-assembled and containerized for easy deployment, and 100% open source.
 
-This repository holds the **Kubernetes** deployment of CiteLibre, described with https://www.yupiik.io/bundlebee/[Yupiik Bundlebee], and helper scripts to try it on a local Minikube.
+This repository holds the **Kubernetes** deployment of CiteLibre, described with https://www.yupiik.io/bundlebee/[Yupiik Bundlebee] 2.0.0, and helper scripts to try it on a local Minikube.
 
 == 🗂️ Repositories
 
@@ -65,7 +65,7 @@ The SQL files and the Keycloak theme are copies of the https://github.com/citeli
 
 == 🔧 Getting Started
 
-Pre-requisite: Apache Maven >= 3.6.3, Java >= 17 and a Kubernetes cluster reachable through your current kube context, with an nginx ingress controller.
+Pre-requisite: Apache Maven >= 3.8, Java >= 17 and a Kubernetes cluster reachable through your current kube context, with an nginx ingress controller.
 
 Deploy the `citelibre` alveolus:
 
