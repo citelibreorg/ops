@@ -118,6 +118,10 @@ Comprehensive documentation is available at:
 
 🌐 https://citelibre.org
 
+=== Upgrading a site from the v7 images (2.0.x) to the v8 images (3.0.x)
+
+Keeping the database of a v7 site needs a takeover procedure: on a v7 database, the first v8 start runs no SQL upgrade script. Follow https://github.com/citelibreorg/packaging/blob/migration-v8/REPRISE-BASE-V7.md[REPRISE-BASE-V7.md] (in French) before deploying a v8 image on a production database.
+
 == 🤝 Contributing
 
 We warmly welcome contributions!
