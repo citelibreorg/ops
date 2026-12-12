@@ -52,14 +52,7 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   Keycloak (`KC_HTTP_RELATIVE_PATH=/keycloak`, theme from a ConfigMap). Applications:
   RendezVous and ParticipEZ (generic `application-template`, env in
   `kubernetes/applications/citelibre-<app>/configmap.json`, identical but for the app
-  name and database). On the `migration-v8` branch RendezVous runs the Lutece 8 image
-  (`3.0.0-beta-01-SNAPSHOT`, Open Liberty): datasource from `PORTAL_SERVERNAME` /
-  `PORTAL_DBNAME` (no `PORTAL_URL`), MicroProfile health probes `/health/ready` and
-  `/health/live` at the server root, v8 dump only (no `02-auth-keycloak.sql`), OAuth2 data
-  clients as `..._DATACLIENT_<NAME>_DATASERVERURI`; ParticipEZ stays on its v7 image. MariaDB
-  runs with `--explicit-defaults-for-timestamp=ON` (`database.args`, plugin-workflow v8
-  `lock_date` bug on MariaDB < 10.10). Taking over a v7 database: `REPRISE-BASE-V7.md` in
-  `packaging`. ServiceEZ is not deployed: its `packaging` profile has no
+  name and database). ServiceEZ is not deployed: its `packaging` profile has no
   dependencies yet and the `demo` repo has no SQL for it. One nginx Ingress serves
   `/keycloak` and `/citelibre-<app>`.
 - Public URLs must be `http://localhost*`: the Keycloak clients (demo realm data) only

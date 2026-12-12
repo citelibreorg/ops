@@ -3,7 +3,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 # CiteLibre images are pulled from Docker Hub (citelibre/packaging-<app>). To test an
 # image built locally (packaging repository), load it into minikube with
-# CITELIBRE_IMAGES="citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT" ./scripts/3_deploy.sh
+# CITELIBRE_IMAGES="citelibre/packaging-rendezvous:2.0.1" ./scripts/3_deploy.sh
 for image in ${CITELIBRE_IMAGES:-}; do
   echo "Loading $image into minikube"
   minikube image load "$image" || exit 1

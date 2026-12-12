@@ -57,7 +57,6 @@
             "name": "{{bundlebee-lowercase:{{database.name}}}}",
             "image": "{{database.image.name}}:{{database.image.version}}",
             "imagePullPolicy": "{{database.image.pullPolicy:-IfNotPresent}}",
-            "args": [{{database.args:-}}],
             "env": [
               {
                 "name": "K8S_POD_NAME",
