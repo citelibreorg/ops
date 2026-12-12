@@ -27,7 +27,8 @@
         "database.image.version": "{{citelibre-mariadb.version:-10.6}}",
         "database.replicas": "{{citelibre-mariadb.replicas:-{{database.replicas:-1}}}}",
         "database.volumeMount": "/var/lib/mysql",
-        "database.port.name": "mariadb-port"
+        "database.port.name": "mariadb-port",
+        "database.args": "\"--explicit-defaults-for-timestamp=ON\""
       }
     },
     {
