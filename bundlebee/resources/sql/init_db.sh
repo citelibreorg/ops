@@ -1,5 +1,6 @@
 #!/bin/sh
-# Creates the database, imports every /init/*.sql file (alphabetical order) and grants
+# Creates the database, imports every /init/*.sql and /init/*.sql.gz file (alphabetical
+# order, the gzipped main dump is 00-init.sql.gz) and grants
 # the application user. Idempotent: does nothing when the database already exists.
 # Expects MYSQL_PWD (root password), INIT_DATABASE_HOST, INIT_DATABASE_NAME, INIT_APP_USER.
 
@@ -20,9 +21,15 @@ trap 'status=$?; if [ $status -ne 0 ]; then echo "[INIT DB] Failed, dropping $IN
 echo "[INIT DB] Creating database $INIT_DATABASE_NAME on host $INIT_DATABASE_HOST for app user $INIT_APP_USER"
 mariadb --user=root -h "$INIT_DATABASE_HOST" -e "create database \`$INIT_DATABASE_NAME\`"
 
-for filename in /init/*.sql; do
-  echo "[INIT DB] process file $filename"
-  mariadb --user=root -h "$INIT_DATABASE_HOST" -D "$INIT_DATABASE_NAME" < "$filename"
+for filename in /init/*; do
+  case "$filename" in
+    *.sql.gz)
+      echo "[INIT DB] process file $filename"
+      gunzip -c "$filename" | mariadb --user=root -h "$INIT_DATABASE_HOST" -D "$INIT_DATABASE_NAME" ;;
+    *.sql)
+      echo "[INIT DB] process file $filename"
+      mariadb --user=root -h "$INIT_DATABASE_HOST" -D "$INIT_DATABASE_NAME" < "$filename" ;;
+  esac
 done
 
 echo "[INIT DB] Grant all privileges on $INIT_DATABASE_NAME.* TO '$INIT_APP_USER'@'%'"

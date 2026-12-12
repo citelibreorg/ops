@@ -50,9 +50,11 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
 
 - Platform: MariaDB (single instance shared by every database), Elasticsearch, Solr,
   Keycloak (`KC_HTTP_RELATIVE_PATH=/keycloak`, theme from a ConfigMap). Applications:
-  RendezVous (generic `application-template`, env in
-  `kubernetes/applications/citelibre-rendezvous/configmap.json`). One nginx Ingress
-  serves `/keycloak` and `/citelibre-<app>`.
+  RendezVous and ParticipEZ (generic `application-template`, env in
+  `kubernetes/applications/citelibre-<app>/configmap.json`, identical but for the app
+  name and database). ServiceEZ is not deployed: its `packaging` profile has no
+  dependencies yet and the `demo` repo has no SQL for it. One nginx Ingress serves
+  `/keycloak` and `/citelibre-<app>`.
 - Public URLs must be `http://localhost*`: the Keycloak clients (demo realm data) only
   allow these redirect URIs. `citelibre.public.url` (default `http://localhost:8088`)
   drives Lutece URLs and `KC_HOSTNAME`; server-to-server calls (token, userinfo) use
@@ -68,6 +70,14 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   its own alveolus listed before the template, with `chainDependencies: true`
   (see `citelibre-rendezvous`).
 - SQL files and the Keycloak theme are copies of the `demo` repo files: keep them in sync.
+  This repo targets production: never copy the `demo` data sets here (e.g.
+  `03-demo-appointments.sql`), only what a fresh instance needs.
+- A dump that is not valid UTF-8 (binary blobs) or too big for `data` goes gzipped in
+  `resources/sql/<dbinit.name>/00-init.sql.gz`, injected as `binaryData` through the
+  `dbinit.binaryData` placeholder (`bundlebee-base64-file`, see `citelibre-participez-db`);
+  `init_db.sh` gunzips it. The ParticipEZ one is ~816 KB in base64: the ConfigMap limit
+  is 1 MiB. Every `resources/sql/<name>/` folder needs at least one `.sql` file: with
+  none, the `*.sql` directory placeholder renders empty and leaves a dangling comma.
 - Keycloak needs ≥ 2Gi (OOMKilled at 1Gi during its startup build).
 - Every apply restarts the pods: the templates put `deploy.at` in the pod labels.
 - `bundlebee:lint@k8s` must stay clean (only the "replicas >= 3" warnings are

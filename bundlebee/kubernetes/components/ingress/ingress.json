@@ -32,6 +32,11 @@
               "path": "/citelibre-rendezvous",
               "pathType": "Prefix",
               "backend": { "service": { "name": "citelibre-rendezvous", "port": { "number": 80 } } }
+            },
+            {
+              "path": "/citelibre-participez",
+              "pathType": "Prefix",
+              "backend": { "service": { "name": "citelibre-participez", "port": { "number": 80 } } }
             }
           ]
         }

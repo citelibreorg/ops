@@ -18,5 +18,8 @@
   "data": {
     {{bundlebee-directory-json-key-value-pairs-content:{{project.basedir}}/bundlebee/resources/sql/{{dbinit.name}}/*.sql}},
     "init_db.sh": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/sql/init_db.sh}}"
+  },
+  "binaryData": {
+    {{dbinit.binaryData:-}}
   }
 }

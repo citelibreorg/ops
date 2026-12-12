@@ -50,6 +50,55 @@
       }
     },
     {
+      "name": "citelibre-participez-db",
+      "dependencies": [
+        {
+          "name": "database-init-template"
+        }
+      ],
+      "placeholders": {
+        "dbinit.name": "citelibre-participez",
+        "dbinit.database": "{{citelibre-participez.database:-participez}}",
+        "//": "dump with binary blobs (not valid UTF-8, > 1 MiB in base64): gzipped in binaryData",
+        "dbinit.binaryData": "\"00-init.sql.gz\": \"{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/sql/citelibre-participez/00-init.sql.gz}}\""
+      }
+    },
+    {
+      "name": "citelibre-participez-config",
+      "descriptors": [
+        {
+          "name": "applications/citelibre-participez/configmap.json"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-participez",
+      "dependencies": [
+        {
+          "name": "citelibre-participez-db"
+        },
+        {
+          "name": "citelibre-participez-config"
+        },
+        {
+          "name": "application-template"
+        }
+      ],
+      "chainDependencies": true,
+      "placeholders": {
+        "application.name": "citelibre-participez",
+        "application.component": "citelibre-participez",
+        "application.image.name": "{{citelibre.image.registry:-docker.io}}/citelibre/packaging-participez",
+        "application.image.version": "{{citelibre-participez.version:-1.0.0}}",
+        "application.version": "{{citelibre-participez.version:-1.0.0}}",
+        "application.probes.readiness.path": "/citelibre-participez/jsp/admin/AdminMessage.jsp",
+        "application.probes.liveness.path": "/citelibre-participez/jsp/admin/AdminMessage.jsp",
+        "application.resources.requests.memory": "{{citelibre-participez.resources.requests.memory:-1Gi}}",
+        "application.resources.limits.memory": "{{citelibre-participez.resources.limits.memory:-2Gi}}",
+        "application.resources.limits.cpu": "{{citelibre-participez.resources.limits.cpu:-2}}"
+      }
+    },
+    {
       "name": "citelibre-ingress",
       "descriptors": [
         {
@@ -64,6 +113,9 @@
       "dependencies": [
         {
           "name": "citelibre-rendezvous"
+        },
+        {
+          "name": "citelibre-participez"
         },
         {
           "name": "citelibre-ingress"
