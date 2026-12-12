@@ -37,6 +37,11 @@
               "path": "/citelibre-participez",
               "pathType": "Prefix",
               "backend": { "service": { "name": "citelibre-participez", "port": { "number": 80 } } }
+            },
+            {
+              "path": "/citelibre-serviceez",
+              "pathType": "Prefix",
+              "backend": { "service": { "name": "citelibre-serviceez", "port": { "number": 80 } } }
             }
           ]
         }

@@ -6,6 +6,7 @@ PORT=${CITELIBRE_PORT:-8088}
 echo "CiteLibre available on http://localhost:$PORT (Ctrl+C to stop)"
 echo "- RendezVous back office: http://localhost:$PORT/citelibre-rendezvous/jsp/admin/AdminMenu.jsp"
 echo "- ParticipEZ back office: http://localhost:$PORT/citelibre-participez/jsp/admin/AdminMenu.jsp"
+echo "- ServiceEZ back office:  http://localhost:$PORT/citelibre-serviceez/jsp/admin/AdminMenu.jsp"
 echo "- Keycloak:               http://localhost:$PORT/keycloak/admin/"
 # kubectl port-forward regularly drops ("lost connection to pod"): restart it
 trap 'exit 0' INT TERM

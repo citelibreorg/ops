@@ -99,6 +99,53 @@
       }
     },
     {
+      "name": "citelibre-serviceez-db",
+      "dependencies": [
+        {
+          "name": "database-init-template"
+        }
+      ],
+      "placeholders": {
+        "dbinit.name": "citelibre-serviceez",
+        "dbinit.database": "{{citelibre-serviceez.database:-serviceez}}"
+      }
+    },
+    {
+      "name": "citelibre-serviceez-config",
+      "descriptors": [
+        {
+          "name": "applications/citelibre-serviceez/configmap.json"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-serviceez",
+      "dependencies": [
+        {
+          "name": "citelibre-serviceez-db"
+        },
+        {
+          "name": "citelibre-serviceez-config"
+        },
+        {
+          "name": "application-template"
+        }
+      ],
+      "chainDependencies": true,
+      "placeholders": {
+        "application.name": "citelibre-serviceez",
+        "application.component": "citelibre-serviceez",
+        "application.image.name": "{{citelibre.image.registry:-docker.io}}/citelibre/packaging-serviceez",
+        "application.image.version": "{{citelibre-serviceez.version:-2.0.0-beta-01-SNAPSHOT}}",
+        "application.version": "{{citelibre-serviceez.version:-2.0.0-beta-01-SNAPSHOT}}",
+        "application.probes.readiness.path": "/health/ready",
+        "application.probes.liveness.path": "/health/live",
+        "application.resources.requests.memory": "{{citelibre-serviceez.resources.requests.memory:-1Gi}}",
+        "application.resources.limits.memory": "{{citelibre-serviceez.resources.limits.memory:-2Gi}}",
+        "application.resources.limits.cpu": "{{citelibre-serviceez.resources.limits.cpu:-2}}"
+      }
+    },
+    {
       "name": "citelibre-ingress",
       "descriptors": [
         {
@@ -116,6 +163,9 @@
         },
         {
           "name": "citelibre-participez"
+        },
+        {
+          "name": "citelibre-serviceez"
         },
         {
           "name": "citelibre-ingress"

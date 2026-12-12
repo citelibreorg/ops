@@ -1,0 +1,2 @@
+-- ServiceEZ (Lutece 8): empty database, the schema is created by Liquibase at the first startup.
+-- This file only exists because every bundlebee/resources/sql/<name>/ folder needs a .sql file.

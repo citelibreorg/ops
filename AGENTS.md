@@ -40,28 +40,31 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   values, incl. the dev OAuth2 client secrets). Override with `-D<placeholder>=…`.
 - `scripts/0_install.sh` … `8_delete.sh` wrap minikube around these commands
   (`3_deploy.sh` / `5_destroy.sh` cd to the repo root, they can be run from anywhere).
-  `3_deploy.sh` deploys the Docker Hub images, or first loads locally built images into
-  minikube when `CITELIBRE_IMAGES` is set;
+  `3_deploy.sh` first loads the locally built images into minikube (list at the top of
+  the script, `CITELIBRE_IMAGES` overrides it, empty to load nothing);
   `4_expose.sh` port-forwards the ingress controller to `http://localhost:8088`.
 - Images (`citelibre/packaging-<app>`) are built in the `packaging` repo and published
-  on Docker Hub by its release workflow.
+  on Docker Hub by its release workflow (no Lutece 8 release yet: local images, see below).
 
 ## Platform and applications
 
 - Platform: MariaDB (single instance shared by every database), Elasticsearch, Solr,
   Keycloak (`KC_HTTP_RELATIVE_PATH=/keycloak`, theme from a ConfigMap). Applications:
-  RendezVous and ParticipEZ (generic `application-template`, env in
-  `kubernetes/applications/citelibre-<app>/configmap.json`, identical but for the app
-  name and database). On the `migration-v8` branch RendezVous runs the Lutece 8 image
-  (`3.0.0-beta-01-SNAPSHOT`, Open Liberty): datasource from `PORTAL_SERVERNAME` /
-  `PORTAL_DBNAME` (no `PORTAL_URL`), MicroProfile health probes `/health/ready` and
-  `/health/live` at the server root, v8 dump only (no `02-auth-keycloak.sql`), OAuth2 data
-  clients as `..._DATACLIENT_<NAME>_DATASERVERURI`; ParticipEZ stays on its v7 image. MariaDB
-  runs with `--explicit-defaults-for-timestamp=ON` (`database.args`, plugin-workflow v8
-  `lock_date` bug on MariaDB < 10.10). Taking over a v7 database: `REPRISE-BASE-V7.md` in
-  `packaging`. ServiceEZ is not deployed: its `packaging` profile has no
-  dependencies yet and the `demo` repo has no SQL for it. One nginx Ingress serves
+  RendezVous, ParticipEZ and ServiceEZ (generic `application-template`, env in
+  `kubernetes/applications/citelibre-<app>/configmap.json`). One nginx Ingress serves
   `/keycloak` and `/citelibre-<app>`.
+- On the `migration-v8` branch RendezVous (`3.0.0-beta-01-SNAPSHOT`) and ServiceEZ
+  (`2.0.0-beta-01-SNAPSHOT`) run Lutece 8 images (Open Liberty): datasource from
+  `PORTAL_SERVERNAME` / `PORTAL_DBNAME` (no `PORTAL_URL`), MicroProfile health probes
+  `/health/ready` and `/health/live` at the server root, OAuth2 data clients as
+  `..._DATACLIENT_<NAME>_DATASERVERURI`. RendezVous: v8 dump only (no `02-auth-keycloak.sql`).
+  ServiceEZ: empty database (Liquibase creates the schema; its `00-init.sql` is only a
+  comment), back office OAuth2 server/client and Keycloak attributes set in its ConfigMap
+  (RendezVous has them in its `packaging` override). ParticipEZ stays on its v7 image
+  (`1.0.0`, built from `packaging` `main`). None of these images is on Docker Hub yet:
+  `3_deploy.sh` loads the locally built ones into minikube. MariaDB runs with
+  `--explicit-defaults-for-timestamp=ON` (`database.args`, plugin-workflow v8 `lock_date`
+  bug on MariaDB < 10.10). Taking over a v7 database: `REPRISE-BASE-V7.md` in `packaging`.
 - Public URLs must be `http://localhost*`: the Keycloak clients (demo realm data) only
   allow these redirect URIs. `citelibre.public.url` (default `http://localhost:8088`)
   drives Lutece URLs and `KC_HOSTNAME`; server-to-server calls (token, userinfo) use

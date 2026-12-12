@@ -100,7 +100,10 @@ The `scripts/` directory wraps Minikube around the commands above:
 ./scripts/8_delete.sh    # delete the minikube cluster
 ----
 
-The CiteLibre images (`citelibre/packaging-<app>`) are pulled from Docker Hub, where the https://github.com/citelibreorg/packaging[packaging] release workflow publishes them. To deploy an image built locally (`mvn clean package -Passembly,rendezvous,docker` in `packaging`), load it into minikube first: `CITELIBRE_IMAGES="citelibre/packaging-rendezvous:2.0.1 citelibre/packaging-participez:1.0.0" ./scripts/3_deploy.sh`.
+On the `migration-v8` branch the CiteLibre images are not published on Docker Hub yet: build them in the https://github.com/citelibreorg/packaging[packaging] repository, `3_deploy.sh` loads them into minikube before deploying (the list is at the top of the script, `CITELIBRE_IMAGES` overrides it):
+
+- branch `migration-v8` (Lutece 8): `mvn clean package -Passembly,rendezvous,docker` (`citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`) and `mvn clean package -Passembly,serviceez,docker` (`citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT`);
+- branch `main` (Lutece 7, Particip'EZ has no Lutece 8 image yet): `mvn clean package -Passembly,participez,docker` (`citelibre/packaging-participez:1.0.0`).
 
 The first deployment takes a few minutes (database imports, Keycloak first start). Then, with `4_expose.sh` running:
 
@@ -108,6 +111,8 @@ The first deployment takes a few minutes (database imports, Keycloak first start
 - RendezVous front office at http://localhost:8088/citelibre-rendezvous/jsp/site/Portal.jsp : test@citelibre.org/citelibre
 - Particip'EZ back office at http://localhost:8088/citelibre-participez/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
 - Particip'EZ front office at http://localhost:8088/citelibre-participez/jsp/site/Portal.jsp : test@citelibre.org/citelibre
+- ServiceEZ back office at http://localhost:8088/citelibre-serviceez/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
+- ServiceEZ front office at http://localhost:8088/citelibre-serviceez/jsp/site/Portal.jsp : test@citelibre.org/citelibre
 - Keycloak administration at http://localhost:8088/keycloak/admin/
 
 The applications must be reached on `http://localhost:<port>`: the Keycloak clients only allow `http://localhost*` redirect URIs. The port is the `citelibre.public.url` placeholder (`http://localhost:8088` by default).
