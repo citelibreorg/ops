@@ -74,6 +74,24 @@
         <bundlebee.apply.descriptorAwaitTimeout>300000</bundlebee.apply.descriptorAwaitTimeout>
         <!-- placeholder descriptions are incomplete, see AGENTS.md -->
         <bundlebee.placeholder-extract.skip>true</bundlebee.placeholder-extract.skip>
+
+        <!-- Default placeholder values (local development, incl. passwords and OAuth2 secrets), described in
+             bundlebee/placeholders.descriptions.properties. They are Maven properties so that they can be overridden
+             with -D<placeholder>=<value>: a file imported by the plugin (bundlebee-placeholder-import-*) has a higher
+             priority than -D. -->
+        <namespace.name>citelibre</namespace.name>
+        <service.image.pullSecret>regcred</service.image.pullSecret>
+        <citelibre-elasticsearch.accessMode>ReadWriteMany</citelibre-elasticsearch.accessMode>
+        <citelibre-elasticsearch.javaOpts>-Xms750m -Xmx750m</citelibre-elasticsearch.javaOpts>
+        <citelibre-elasticsearch.resources.limits.memory>5Gi</citelibre-elasticsearch.resources.limits.memory>
+        <citelibre-mariadb.replicas>1</citelibre-mariadb.replicas>
+        <citelibre-mariadb.version>10.6</citelibre-mariadb.version>
+        <citelibre-mariadb.root.password>root</citelibre-mariadb.root.password>
+        <citelibre-mariadb.user>citelibre</citelibre-mariadb.user>
+        <citelibre-mariadb.password>citelibre</citelibre-mariadb.password>
+        <citelibre.public.url>http://localhost:8088</citelibre.public.url>
+        <citelibre-keycloak.backoffice.client.secret>moncompte</citelibre-keycloak.backoffice.client.secret>
+        <citelibre-keycloak.frontoffice.client.secret>moncompte</citelibre-keycloak.frontoffice.client.secret>
     </properties>
 
     <build>
@@ -204,7 +222,8 @@
                     <alveolus>${deployment.alveolus}</alveolus>
                     <mavenRepositoriesDownloadsEnabled>true</mavenRepositoriesDownloadsEnabled>
                     <customPlaceholders>
-                        <bundlebee-placeholder-import-default>${project.basedir}/bundlebee/environments/default.properties</bundlebee-placeholder-import-default>
+                        <!-- fixed: ${project.name} would be the name of this pom -->
+                        <project.name>citelibre</project.name>
                         <project.basedir>${project.basedir}</project.basedir>
                         <deploy.by>${user.name}</deploy.by>
                         <bundlebee.deploytime>${maven.build.timestamp}</bundlebee.deploytime>
