@@ -58,9 +58,7 @@
       ],
       "placeholders": {
         "dbinit.name": "citelibre-participez",
-        "dbinit.database": "{{citelibre-participez.database:-participez}}",
-        "//": "dump with binary blobs (not valid UTF-8, > 1 MiB in base64): gzipped in binaryData",
-        "dbinit.binaryData": "\"00-init.sql.gz\": \"{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/sql/citelibre-participez/00-init.sql.gz}}\""
+        "dbinit.database": "{{citelibre-participez.database:-participez}}"
       }
     },
     {
@@ -89,10 +87,10 @@
         "application.name": "citelibre-participez",
         "application.component": "citelibre-participez",
         "application.image.name": "{{citelibre.image.registry:-docker.io}}/citelibre/packaging-participez",
-        "application.image.version": "{{citelibre-participez.version:-1.0.0}}",
-        "application.version": "{{citelibre-participez.version:-1.0.0}}",
-        "application.probes.readiness.path": "/citelibre-participez/jsp/admin/AdminMessage.jsp",
-        "application.probes.liveness.path": "/citelibre-participez/jsp/admin/AdminMessage.jsp",
+        "application.image.version": "{{citelibre-participez.version:-2.0.0-beta-01-SNAPSHOT}}",
+        "application.version": "{{citelibre-participez.version:-2.0.0-beta-01-SNAPSHOT}}",
+        "application.probes.readiness.path": "/health/ready",
+        "application.probes.liveness.path": "/health/live",
         "application.resources.requests.memory": "{{citelibre-participez.resources.requests.memory:-1Gi}}",
         "application.resources.limits.memory": "{{citelibre-participez.resources.limits.memory:-2Gi}}",
         "application.resources.limits.cpu": "{{citelibre-participez.resources.limits.cpu:-2}}"

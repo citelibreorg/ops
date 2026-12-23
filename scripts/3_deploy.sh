@@ -6,11 +6,10 @@ cd "$(dirname "$0")/.." || exit 1
 # - packaging, branch migration-v8 (Lutece 8):
 #     mvn clean package -Passembly,rendezvous,docker  -> citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT
 #     mvn clean package -Passembly,serviceez,docker   -> citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT
-# - packaging, branch main (Lutece 7, Particip'EZ has no v8 image yet):
-#     mvn clean package -Passembly,participez,docker  -> citelibre/packaging-participez:1.0.0
+#     mvn clean package -Passembly,participez,docker  -> citelibre/packaging-participez:2.0.0-beta-01-SNAPSHOT
 # Override the list with CITELIBRE_IMAGES (space separated), or set it empty to load nothing
 # (images already in minikube, or pulled from a registry).
-DEFAULT_IMAGES="citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT citelibre/packaging-participez:1.0.0"
+DEFAULT_IMAGES="citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT citelibre/packaging-participez:2.0.0-beta-01-SNAPSHOT"
 for image in ${CITELIBRE_IMAGES-$DEFAULT_IMAGES}; do
   if ! docker image inspect "$image" > /dev/null 2>&1; then
     echo "Image $image not found locally: build it in the packaging repository (see the top of $0)"

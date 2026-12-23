@@ -36,8 +36,10 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   dry-run + verbose: `-Dbundlebee.debug=true`; other alveolus: `-Ddeployment.alveolus=…`.
   Descriptors with `await` wait up to `bundlebee.apply.descriptorAwaitTimeout`
   (5 min in `pom.xml`: Keycloak first start, SQL imports).
-- Default placeholder values: `bundlebee/environments/default.properties` (local dev
+- Default placeholder values: `<properties>` of `pom.xml` (local dev
   values, incl. the dev OAuth2 client secrets). Override with `-D<placeholder>=…`.
+  Do not import them from a file (`bundlebee-placeholder-import-*`): the plugin turns such a
+  file into arguments that win over `-D`.
 - `scripts/0_install.sh` … `8_delete.sh` wrap minikube around these commands
   (`3_deploy.sh` / `5_destroy.sh` cd to the repo root, they can be run from anywhere).
   `3_deploy.sh` first loads the locally built images into minikube (list at the top of
@@ -53,18 +55,20 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   RendezVous, ParticipEZ and ServiceEZ (generic `application-template`, env in
   `kubernetes/applications/citelibre-<app>/configmap.json`). One nginx Ingress serves
   `/keycloak` and `/citelibre-<app>`.
-- On the `migration-v8` branch RendezVous (`3.0.0-beta-01-SNAPSHOT`) and ServiceEZ
+- On the `migration-v8` branch RendezVous (`3.0.0-beta-01-SNAPSHOT`), ServiceEZ and ParticipEZ
   (`2.0.0-beta-01-SNAPSHOT`) run Lutece 8 images (Open Liberty): datasource from
   `PORTAL_SERVERNAME` / `PORTAL_DBNAME` (no `PORTAL_URL`), MicroProfile health probes
   `/health/ready` and `/health/live` at the server root, OAuth2 data clients as
   `..._DATACLIENT_<NAME>_DATASERVERURI`. RendezVous: v8 dump only (no `02-auth-keycloak.sql`).
-  ServiceEZ: empty database (Liquibase creates the schema; its `00-init.sql` is only a
-  comment), back office OAuth2 server/client and Keycloak attributes set in its ConfigMap
-  (RendezVous has them in its `packaging` override). ParticipEZ stays on its v7 image
-  (`1.0.0`, built from `packaging` `main`). None of these images is on Docker Hub yet:
+  ServiceEZ and ParticipEZ: empty database (Liquibase creates the schema; their `00-init.sql`
+  is only a comment). ServiceEZ: back office OAuth2 server/client and Keycloak attributes set
+  in its ConfigMap (the two others have them in their `packaging` override). None of these images is on Docker Hub yet:
   `3_deploy.sh` loads the locally built ones into minikube. MariaDB runs with
   `--explicit-defaults-for-timestamp=ON` (`database.args`, plugin-workflow v8 `lock_date`
-  bug on MariaDB < 10.10). Taking over a v7 database: `REPRISE-BASE-V7.md` in `packaging`.
+  bug on MariaDB < 10.10). A workflow mail can miss the immediate wake-up of the
+  `mailSender` daemon, whose interval is 24 h: the RendezVous dump sets 60 s. On an empty
+  database the core SQL stores 86400 (a property or an environment variable does nothing):
+  change it in the back office. Taking over a v7 database: `REPRISE-BASE-V7.md` in `packaging`.
 - Public URLs must be `http://localhost*`: the Keycloak clients (demo realm data) only
   allow these redirect URIs. `citelibre.public.url` (default `http://localhost:8088`)
   drives Lutece URLs and `KC_HOSTNAME`; server-to-server calls (token, userinfo) use
@@ -84,9 +88,8 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   `03-demo-appointments.sql`), only what a fresh instance needs.
 - A dump that is not valid UTF-8 (binary blobs) or too big for `data` goes gzipped in
   `resources/sql/<dbinit.name>/00-init.sql.gz`, injected as `binaryData` through the
-  `dbinit.binaryData` placeholder (`bundlebee-base64-file`, see `citelibre-participez-db`);
-  `init_db.sh` gunzips it. The ParticipEZ one is ~816 KB in base64: the ConfigMap limit
-  is 1 MiB. Every `resources/sql/<name>/` folder needs at least one `.sql` file: with
+  `dbinit.binaryData` placeholder (`bundlebee-base64-file`, no application uses it today, see
+  the v7 ParticipEZ on `main`); `init_db.sh` gunzips it. The ConfigMap limit is 1 MiB. Every `resources/sql/<name>/` folder needs at least one `.sql` file: with
   none, the `*.sql` directory placeholder renders empty and leaves a dangling comma.
 - Keycloak needs ≥ 2Gi (OOMKilled at 1Gi during its startup build).
 - Every apply restarts the pods: the templates put `deploy.at` in the pod labels.

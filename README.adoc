@@ -43,8 +43,8 @@ CiteLibre is split into three repositories:
 | `bundlebee/resources/`
 | Files injected in the descriptors: database init script and SQL files (one folder per database), Keycloak theme
 
-| `bundlebee/environments/default.properties`
-| Default placeholder values (local development values)
+| `pom.xml` (`<properties>`)
+| Default placeholder values (local development values, passwords included)
 
 | `bundlebee/placeholders.descriptions.properties`
 | Description of each placeholder
@@ -57,11 +57,11 @@ CiteLibre is split into three repositories:
 
 * **Platform**: MariaDB (shared by all databases), Elasticsearch, Solr and Keycloak (realms `citelibre_backoffice` / `citelibre_frontoffice`, CiteLibre login theme).
 * **Applications**: CiteLibre RendezVous and Particip'EZ (Service'EZ is not packaged yet).
-* **Ingress**: a single entry point serving `/keycloak`, `/citelibre-rendezvous` and `/citelibre-participez`, like the httpd of the demo.
+* **Ingress**: a single entry point serving `/keycloak`, `/citelibre-rendezvous`, `/citelibre-participez` and `/citelibre-serviceez`, like the httpd of the demo.
 
-Each database (`keycloak`, `rendezvous`, `participez`) is created by a Job that imports the SQL files of `bundlebee/resources/sql/<name>/` (`*.sql`, and `00-init.sql.gz` when the dump is gzipped). The Job is idempotent (it does nothing when the database already exists), so redeploying is safe. To reset a database, drop it and redeploy. On Minikube the MariaDB data stays in `/opt/data/mariadb-local` after `5_destroy.sh`: remove it (`minikube ssh -- sudo rm -rf /opt/data/mariadb-local`) to start from scratch.
+Each database (`keycloak`, `rendezvous`, `participez`, `serviceez`) is created by a Job that imports the SQL files of `bundlebee/resources/sql/<name>/` (`*.sql`, and `*.sql.gz` when a dump is gzipped). The Job is idempotent (it does nothing when the database already exists), so redeploying is safe. To reset a database, drop it and redeploy. On Minikube the MariaDB data stays in `/opt/data/mariadb-local` after `5_destroy.sh`: remove it (`minikube ssh -- sudo rm -rf /opt/data/mariadb-local`) to start from scratch.
 
-The SQL files and the Keycloak theme are copies of the https://github.com/citelibreorg/demo[demo] ones: keep them in sync when the demo data set changes. The Particip'EZ dump holds binary images and is too big for a ConfigMap `data` entry: it is stored gzipped (`gzip -9n -c <demo>/citelibre-participez/sql/00-init.sql > bundlebee/resources/sql/citelibre-participez/00-init.sql.gz`).
+The SQL files and the Keycloak theme are copies of the https://github.com/citelibreorg/demo[demo] ones: keep them in sync when the demo data set changes. Particip'EZ and ServiceEZ start on an empty database: Liquibase creates the schema at the first startup, and the forms, the map and the workflow are to be configured in the back office. The `demo` data are not deployed here. After the first deployment of these two applications, set the interval of the `mailSender` daemon to 60 seconds in the back office (_Gestion des Daemons_, `jsp/admin/system/ManageDaemons.jsp`: stop the daemon, change its interval, start it): with the default one (24 hours), a workflow mail that misses the immediate wake-up of the daemon waits until the next run.
 
 == 🔧 Getting Started
 
@@ -81,7 +81,7 @@ Delete it:
 mvn -e bundlebee:delete@k8s [-Dbundlebee.debug=true] [-Ddeployment.alveolus=citelibre]
 ----
 
-`-Dbundlebee.debug=true` enables dry-run and verbose mode. Any placeholder can be overridden with `-D<placeholder>=<value>`, for instance `-Dcitelibre.public.url=https://citelibre.example.org`.
+`-Dbundlebee.debug=true` enables dry-run and verbose mode. Any placeholder can be overridden with `-D<placeholder>=<value>`, for instance `-Dcitelibre.public.url=https://citelibre.example.org`. The default passwords and OAuth2 secrets (`citelibre-mariadb.*password`, `citelibre-keycloak.*.client.secret`) are development values: override them for a real deployment.
 
 === Local deployment with Minikube
 
@@ -102,8 +102,7 @@ The `scripts/` directory wraps Minikube around the commands above:
 
 On the `migration-v8` branch the CiteLibre images are not published on Docker Hub yet: build them in the https://github.com/citelibreorg/packaging[packaging] repository, `3_deploy.sh` loads them into minikube before deploying (the list is at the top of the script, `CITELIBRE_IMAGES` overrides it):
 
-- branch `migration-v8` (Lutece 8): `mvn clean package -Passembly,rendezvous,docker` (`citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`) and `mvn clean package -Passembly,serviceez,docker` (`citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT`);
-- branch `main` (Lutece 7, Particip'EZ has no Lutece 8 image yet): `mvn clean package -Passembly,participez,docker` (`citelibre/packaging-participez:1.0.0`).
+- branch `migration-v8` (Lutece 8): `mvn clean package -Passembly,rendezvous,docker` (`citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`), `mvn clean package -Passembly,serviceez,docker` (`citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT`) and `mvn clean package -Passembly,participez,docker` (`citelibre/packaging-participez:2.0.0-beta-01-SNAPSHOT`).
 
 The first deployment takes a few minutes (database imports, Keycloak first start). Then, with `4_expose.sh` running:
 
