@@ -13,15 +13,15 @@
     }
   },
   "spec": {
-    "storageClassName": "{{citelibre-elasticsearch.storage.class:-standard}}",
+    "storageClassName": "{{citelibre-solr.storage.class:-standard}}",
     "accessModes": [
-      "{{citelibre-elasticsearch.accessMode:-ReadWriteOnce}}"
+      "{{citelibre-solr.accessMode:-ReadWriteOnce}}"
     ],
     "resources": {
       "requests": {
-        "storage": "{{citelibre-elasticsearch.request.storage:-5Gi}}"
+        "storage": "{{citelibre-solr.request.storage:-5Gi}}"
       }
     }
-    {{citelibre-elasticsearch.pvc.selector:-}}
+    {{citelibre-solr.pvc.selector:-}}
   }
 }

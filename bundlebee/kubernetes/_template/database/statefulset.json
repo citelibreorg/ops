@@ -41,7 +41,7 @@
             "command": [
               "chown",
               "-R",
-              "1000:1000",
+              "{{database.volumeOwner:-1000:1000}}",
               "{{database.volumeMount:-/var/lib/mysql}}"
             ],
             "volumeMounts": [
@@ -93,7 +93,7 @@
               {
                 "name": "pv-data",
                 "mountPath": "{{database.volumeMount:-/var/lib/mysql}}"
-              }
+              }{{database.extraVolumeMounts:-}}
             ],
             "resources": {
               "requests": {
@@ -113,7 +113,7 @@
             "persistentVolumeClaim": {
               "claimName": "{{bundlebee-lowercase:{{database.name}}-claim}}"
             }
-          }
+          }{{database.extraVolumes:-}}
         ],
         "serviceAccountName": "{{{{database.name}}.account.name:-{{database.account.name:-default}}}}",
         "imagePullSecrets": [

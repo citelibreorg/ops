@@ -13,19 +13,19 @@
     }
   },
   "spec": {
-    "storageClassName": "{{citelibre-elasticsearch.storage.class:-standard}}",
+    "storageClassName": "{{citelibre-solr.storage.class:-standard}}",
     "capacity": {
-      "storage": "{{citelibre-elasticsearch.request.storage:-5Gi}}"
+      "storage": "{{citelibre-solr.request.storage:-5Gi}}"
     },
     "accessModes": [
-      "{{citelibre-elasticsearch.accessMode:-ReadWriteOnce}}"
+      "{{citelibre-solr.accessMode:-ReadWriteOnce}}"
     ],
     "claimRef": {
       "name": "{{bundlebee-lowercase:{{database.name}}-claim}}",
       "namespace": "{{namespace.name}}"
     },
     "hostPath": {
-      "path": "{{citelibre-elasticsearch.persistencevolume.host.data.dir:-/data/elasticsearch-local}}"
+      "path": "{{citelibre-solr.persistencevolume.host.data.dir:-/data/solr-local}}"
     }
   }
 }

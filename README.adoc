@@ -63,6 +63,15 @@ Each database (`keycloak`, `rendezvous`, `participez`, `serviceez`) is created b
 
 The SQL files and the Keycloak theme are copies of the https://github.com/citelibreorg/demo[demo] ones: keep them in sync when the demo data set changes. Particip'EZ and ServiceEZ start on an empty database: Liquibase creates the schema at the first startup, and the forms, the map and the workflow are to be configured in the back office. The `demo` data are not deployed here. After the first deployment of these two applications, set the interval of the `mailSender` daemon to 60 seconds in the back office (_Gestion des Daemons_, `jsp/admin/system/ManageDaemons.jsp`: stop the daemon, change its interval, start it): with the default one (24 hours), a workflow mail that misses the immediate wake-up of the daemon waits until the next run.
 
+Solr creates its `citelibre` index at the first start, in its own volume. A cluster deployed before this change has a Solr volume in the Elasticsearch folder, which Kubernetes does not allow to move: remove it before deploying again. It holds no data.
+
+[source,bash]
+----
+kubectl -n citelibre delete statefulset citelibre-solr
+kubectl -n citelibre delete pvc citelibre-solr-claim
+kubectl delete pv citelibre-solr-volume
+----
+
 == 🔧 Getting Started
 
 Pre-requisite: Apache Maven >= 3.8, Java >= 17 and a Kubernetes cluster reachable through your current kube context, with an nginx ingress controller.

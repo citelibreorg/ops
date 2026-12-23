@@ -91,6 +91,12 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   `dbinit.binaryData` placeholder (`bundlebee-base64-file`, no application uses it today, see
   the v7 ParticipEZ on `main`); `init_db.sh` gunzips it. The ConfigMap limit is 1 MiB. Every `resources/sql/<name>/` folder needs at least one `.sql` file: with
   none, the `*.sql` directory placeholder renders empty and leaves a dangling comma.
+- Solr: the `citelibre` core is created at the first start (`solr-precreate`) from
+  `bundlebee/resources/solr/citelibre/` (copy of the `demo` one, `citelibre-solr-core`
+  ConfigMap, one `subPath` mount per file). It lives in the volume (`/var/solr`): a later
+  change of its configuration is not applied: empty its folder on the host
+  (`/data/solr-local`, deleting the PersistentVolume does not) and reindex. Particip'EZ
+  needs it (map zones, assignment to a unit).
 - Keycloak needs ≥ 2Gi (OOMKilled at 1Gi during its startup build).
 - Every apply restarts the pods: the templates put `deploy.at` in the pod labels.
 - `bundlebee:lint@k8s` must stay clean (only the "replicas >= 3" warnings are

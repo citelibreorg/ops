@@ -69,6 +69,9 @@
           "name": "components/solr/configmap.json"
         },
         {
+          "name": "components/solr/core-configmap.json"
+        },
+        {
           "name": "components/solr/persistencevolume.json"
         },
         {
@@ -88,7 +91,12 @@
         "database.replicas": "{{citelibre-solr.replicas:-1}}",
         "database.port": "8983",
         "database.targetPort": "8983",
-        "database.volumeMount": "/usr/share/solr/data",
+        "database.volumeMount": "/var/solr",
+        "database.volumeOwner": "8983:8983",
+        "//": "creates the citelibre core at the first start, from the configuration of components/solr/core-configmap.json",
+        "database.args": "\"solr-precreate\",\"citelibre\",\"/opt/solr/server/solr/configsets/citelibre\"",
+        "database.extraVolumeMounts": ",{\"name\":\"core-config\",\"subPath\":\"schema.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/schema.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"solrconfig.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/solrconfig.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"stopwords.txt\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/stopwords.txt\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"core.properties\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/core.properties\",\"readOnly\":true}",
+        "database.extraVolumes": ",{\"name\":\"core-config\",\"configMap\":{\"name\":\"citelibre-solr-core\"}}",
         "database.resources.limits.memory": "{{citelibre-solr.resources.limits.memory:-768Mi}}",
         "database.port.name": "solr-port"
       }
