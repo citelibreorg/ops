@@ -152,36 +152,6 @@
       ]
     },
     {
-      "//": "optional: not part of the citelibre alveolus, deployed with -Ddeployment.alveolus=citelibre-user-guide",
-      "name": "citelibre-user-guide",
-      "dependencies": [
-        {
-          "name": "application-template"
-        }
-      ],
-      "descriptors": [
-        {
-          "name": "applications/citelibre-user-guide/configmap.json"
-        },
-        {
-          "name": "applications/citelibre-user-guide/ingress.json"
-        }
-      ],
-      "placeholders": {
-        "application.name": "citelibre-user-guide",
-        "application.component": "citelibre-user-guide",
-        "application.image.name": "{{citelibre.image.registry:-docker.io}}/citelibre/user-guide",
-        "application.image.version": "{{citelibre-user-guide.version:-1.0.0-SNAPSHOT}}",
-        "application.version": "{{citelibre-user-guide.version:-1.0.0-SNAPSHOT}}",
-        "application.probes.readiness.path": "/healthz",
-        "application.probes.liveness.path": "/healthz",
-        "application.resources.requests.memory": "{{citelibre-user-guide.resources.requests.memory:-16Mi}}",
-        "application.resources.requests.cpu": "{{citelibre-user-guide.resources.requests.cpu:-10m}}",
-        "application.resources.limits.memory": "{{citelibre-user-guide.resources.limits.memory:-64Mi}}",
-        "application.resources.limits.cpu": "{{citelibre-user-guide.resources.limits.cpu:-200m}}"
-      }
-    },
-    {
       "//": "citelibre-packaging",
       "name": "citelibre-application",
       "chainDependencies": true,
