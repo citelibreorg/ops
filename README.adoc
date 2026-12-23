@@ -83,6 +83,15 @@ Deploy the `citelibre` alveolus:
 mvn -e bundlebee:apply@k8s [-Dbundlebee.debug=true] [-Ddeployment.alveolus=citelibre]
 ----
 
+Optional, the user guide (help pages for the users and the agents, served on `/aide/`). It is not part of the `citelibre` alveolus, deploy it after the applications:
+
+[source,bash]
+----
+mvn -e bundlebee:apply@k8s -Ddeployment.alveolus=citelibre-user-guide
+----
+
+Its image is built in the `packaging` repository: `docker build -t citelibre/user-guide:1.0.0-SNAPSHOT citelibre-user-guide`.
+
 Delete it:
 
 [source,bash]
