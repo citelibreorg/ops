@@ -109,6 +109,14 @@ The `scripts/` directory wraps Minikube around the commands above:
 ./scripts/8_delete.sh    # delete the minikube cluster
 ----
 
+If the pods stay `Pending` and `kube-proxy` fails with `too many open files`, the machine has reached its limit of file watchers, which happens when many containers run. Raise it until the next reboot, then delete the `kube-proxy` pod:
+
+[source,bash]
+----
+sudo sysctl fs.inotify.max_user_instances=512
+kubectl -n kube-system delete pod -l k8s-app=kube-proxy
+----
+
 On the `migration-v8` branch the CiteLibre images are not published on Docker Hub yet: build them in the https://github.com/citelibreorg/packaging[packaging] repository, `3_deploy.sh` loads them into minikube before deploying (the list is at the top of the script, `CITELIBRE_IMAGES` overrides it):
 
 - branch `migration-v8` (Lutece 8): `mvn clean package -Passembly,rendezvous,docker` (`citelibre/packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`), `mvn clean package -Passembly,serviceez,docker` (`citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT`) and `mvn clean package -Passembly,participez,docker` (`citelibre/packaging-participez:2.0.0-beta-01-SNAPSHOT`).
