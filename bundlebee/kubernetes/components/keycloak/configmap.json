@@ -27,6 +27,13 @@
     "KC_HOSTNAME_BACKCHANNEL_DYNAMIC": "true",
     "KC_PROXY_HEADERS": "xforwarded",
     "KC_HEALTH_ENABLED": "true",
-    "KC_METRICS_ENABLED": "true"
+    "KC_METRICS_ENABLED": "true",
+    "KC_BOOTSTRAP_ADMIN_USERNAME": "admin",
+    "CITELIBRE_MAIL_SERVER": "{{citelibre.mail.server}}",
+    "CITELIBRE_MAIL_PORT": "{{citelibre.mail.port}}",
+    "CITELIBRE_MAIL_FROM": "{{citelibre.mail.from}}",
+    "CITELIBRE_MAIL_STARTTLS": "{{citelibre.mail.starttls}}",
+    "CITELIBRE_MAIL_USERNAME": "{{citelibre.mail.username:-}}",
+    "CITELIBRE_MAIL_PASSWORD": "{{citelibre.mail.password:-}}"
   }
 }

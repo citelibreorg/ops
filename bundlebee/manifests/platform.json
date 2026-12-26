@@ -114,6 +114,50 @@
       }
     },
     {
+      "name": "citelibre-keycloak-credentials-config",
+      "descriptors": [
+        {
+          "name": "components/keycloak/credentials/serviceaccount.json"
+        },
+        {
+          "name": "components/keycloak/credentials/role.json"
+        },
+        {
+          "name": "components/keycloak/credentials/rolebinding.json"
+        },
+        {
+          "name": "components/keycloak/credentials/configmap.json"
+        }
+      ]
+    },
+    {
+      "//": "generates the client secrets and the administrator passwords, only the missing ones",
+      "name": "citelibre-keycloak-credentials",
+      "descriptors": [
+        {
+          "name": "components/keycloak/credentials/job.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/succeeded",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "citelibre-keycloak-credentials-config"
+        }
+      ]
+    },
+    {
       "name": "citelibre-keycloak",
       "descriptors": [
         {
@@ -121,6 +165,9 @@
         },
         {
           "name": "components/keycloak/themes-configmap.json"
+        },
+        {
+          "name": "components/keycloak/realms-configmap.json"
         },
         {
           "name": "components/keycloak/service.json"
@@ -143,6 +190,9 @@
         }
       ],
       "dependencies": [
+        {
+          "name": "citelibre-keycloak-credentials"
+        },
         {
           "name": "citelibre-keycloak-db"
         }

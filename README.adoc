@@ -41,7 +41,7 @@ CiteLibre is split into three repositories:
 | Kubernetes descriptors: namespace, templates (application, database, database init job), platform components, applications, ingress
 
 | `bundlebee/resources/`
-| Files injected in the descriptors: database init script and SQL files (one folder per database), Keycloak theme, home page
+| Files injected in the descriptors: database init script and SQL files (one folder per database), Keycloak realms and theme, home page
 
 | `pom.xml` (`<properties>`)
 | Default placeholder values (local development values, passwords included)
@@ -62,7 +62,9 @@ CiteLibre is split into three repositories:
 
 Each database (`keycloak`, `rendezvous`, `participez`, `serviceez`) is created by a Job that imports the SQL files of `bundlebee/resources/sql/<name>/` (`*.sql`, and `*.sql.gz` when a dump is gzipped). The Job is idempotent (it does nothing when the database already exists), so redeploying is safe. To reset a database, drop it and redeploy. On Minikube the MariaDB data stays in `/opt/data/mariadb-local` after `5_destroy.sh`: remove it (`minikube ssh -- sudo rm -rf /opt/data/mariadb-local`) to start from scratch.
 
-The SQL files and the Keycloak theme are copies of the https://github.com/citelibreorg/demo[demo] ones: keep them in sync when the demo data set changes. Particip'EZ and ServiceEZ start on an empty database: Liquibase creates the schema at the first startup, and the forms, the map and the workflow are to be configured in the back office. The `demo` data are not deployed here. After the first deployment of these two applications, set the interval of the `mailSender` daemon to 60 seconds in the back office (_Gestion des Daemons_, `jsp/admin/system/ManageDaemons.jsp`: stop the daemon, change its interval, start it): with the default one (24 hours), a workflow mail that misses the immediate wake-up of the daemon waits until the next run.
+The `keycloak` database starts empty: Keycloak creates its tables, its own keys and the two realms of `bundlebee/resources/keycloak/realms/` at the first start. The realm files are not read again afterwards.
+
+The RendezVous SQL files and the Keycloak theme are copies of the https://github.com/citelibreorg/demo[demo] ones: keep them in sync when the demo data set changes. The Keycloak data are not: the `demo` ones hold public keys, secrets and accounts. Particip'EZ and ServiceEZ start on an empty database: Liquibase creates the schema at the first startup, and the forms, the map and the workflow are to be configured in the back office. The `demo` data are not deployed here. After the first deployment of these two applications, set the interval of the `mailSender` daemon to 60 seconds in the back office (_Gestion des Daemons_, `jsp/admin/system/ManageDaemons.jsp`: stop the daemon, change its interval, start it): with the default one (24 hours), a workflow mail that misses the immediate wake-up of the daemon waits until the next run.
 
 Solr creates its `citelibre` index at the first start, in its own volume. A cluster deployed before this change has a Solr volume in the Elasticsearch folder, which Kubernetes does not allow to move: remove it before deploying again. It holds no data.
 
@@ -84,7 +86,7 @@ Deploy the `citelibre` alveolus:
 mvn -e bundlebee:apply@k8s [-Dbundlebee.debug=true] [-Ddeployment.alveolus=citelibre]
 ----
 
-The user documentation (help pages for the users and the agents, served on `/aide/`) is optional and has its own repository and scripts: https://github.com/citelibreorg/doc[doc], `./scripts/deploy-k8s.sh` once the applications are deployed.
+The user documentation (help pages for the users, the agents and the IT team, served on `/aide/`) is optional and has its own repository and scripts: https://github.com/citelibreorg/doc[doc], `./scripts/deploy-k8s.sh` once the applications are deployed.
 
 Delete it:
 
@@ -93,7 +95,7 @@ Delete it:
 mvn -e bundlebee:delete@k8s [-Dbundlebee.debug=true] [-Ddeployment.alveolus=citelibre]
 ----
 
-`-Dbundlebee.debug=true` enables dry-run and verbose mode. Any placeholder can be overridden with `-D<placeholder>=<value>`, for instance `-Dcitelibre.public.url=https://citelibre.example.org`. The default passwords and OAuth2 secrets (`citelibre-mariadb.*password`, `citelibre-keycloak.*.client.secret`) are development values: override them for a real deployment.
+`-Dbundlebee.debug=true` enables dry-run and verbose mode. Any placeholder can be overridden with `-D<placeholder>=<value>`, for instance `-Dcitelibre.public.url=https://citelibre.example.org`. The default database passwords (`citelibre-mariadb.*password`) are development values: override them for a real deployment. The Keycloak secrets and passwords are generated, see <<_secrets_and_passwords>>.
 
 === Local deployment with Minikube
 
@@ -127,17 +129,50 @@ On the `migration-v8` branch the CiteLibre images are not published on Docker Hu
 The first deployment takes a few minutes (database imports, Keycloak first start). Then, with `4_expose.sh` running:
 
 - Home page at http://localhost:8088/
-- RendezVous back office at http://localhost:8088/citelibre-rendezvous/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
-- RendezVous front office at http://localhost:8088/citelibre-rendezvous/jsp/site/Portal.jsp : test@citelibre.org/citelibre
-- Particip'EZ back office at http://localhost:8088/citelibre-participez/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
-- Particip'EZ front office at http://localhost:8088/citelibre-participez/jsp/site/Portal.jsp : test@citelibre.org/citelibre
-- ServiceEZ back office at http://localhost:8088/citelibre-serviceez/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
-- ServiceEZ front office at http://localhost:8088/citelibre-serviceez/jsp/site/Portal.jsp : test@citelibre.org/citelibre
-- Keycloak administration at http://localhost:8088/keycloak/admin/
+- RendezVous back office at http://localhost:8088/citelibre-rendezvous/jsp/admin/AdminMenu.jsp : `admin@citelibre.org`
+- RendezVous front office at http://localhost:8088/citelibre-rendezvous/jsp/site/Portal.jsp
+- Particip'EZ back office at http://localhost:8088/citelibre-participez/jsp/admin/AdminMenu.jsp : `admin@citelibre.org`
+- Particip'EZ front office at http://localhost:8088/citelibre-participez/jsp/site/Portal.jsp
+- ServiceEZ back office at http://localhost:8088/citelibre-serviceez/jsp/admin/AdminMenu.jsp : `admin@citelibre.org`
+- ServiceEZ front office at http://localhost:8088/citelibre-serviceez/jsp/site/Portal.jsp
+- Keycloak administration at http://localhost:8088/keycloak/admin/ : `admin`
+
+The passwords are generated, see <<_secrets_and_passwords>>. There is no resident account: create one from the sign-in page (needs a mail server) or in the Keycloak administration.
 
 The residents can choose the light or dark mode with a button in the menu; until they do, the site follows their device. To remove the button, untick _L'utilisateur peut gérer le thème clair ou sombre_ (`portal.theme.site_property.menu.user.themes.switch.checkbox`) in the back office, _Gestion des propriétés du site_.
 
 The public address is the `citelibre.public.url` placeholder (`http://localhost:8088` by default). Set it before deploying: Lutece and Keycloak follow it, there is nothing to declare in Keycloak.
+
+=== Secrets and passwords
+
+Nothing to prepare: the first deployment generates the secrets and passwords of Keycloak in the `citelibre-keycloak-credentials` Secret. The next ones keep them, and only add a missing key.
+
+[cols="1,3"]
+|===
+| Key | Use
+
+| `backoffice-admin-password`
+| First agent, `admin@citelibre.org`: administrator of the three back offices. To be changed at the first sign-in
+
+| `admin-password`
+| `admin` account of the Keycloak administration
+
+| `backoffice-client-secret`, `frontoffice-client-secret`
+| Shared by Keycloak and the applications (OAuth2 clients `monadmin` and `moncompte`)
+|===
+
+Read a password:
+
+[source,bash]
+----
+kubectl -n citelibre get secret citelibre-keycloak-credentials -o jsonpath='{.data.backoffice-admin-password}' | base64 -d
+----
+
+* **After the first deployment**, sign in to the Keycloak administration, create your own administrator in the `master` realm (role `admin`) and delete the `admin` account, which Keycloak considers temporary. Sign in once to a back office to choose the password of `admin@citelibre.org`.
+* **To choose the values yourself**, create the namespace and the Secret before the first deployment, with letters and digits only.
+* **To change the client secrets**, delete these two keys from the Secret, or the whole Secret, then deploy again: Keycloak and the applications take the new values.
+* The two passwords are only read when the Keycloak database is created. Afterwards, change them in Keycloak: a new Secret does not change them. When `5_destroy.sh` keeps the MariaDB data, the next deployment generates a new Secret, but the passwords of the kept accounts stay the previous ones.
+* Any user allowed to read the Secrets or to create pods in the `citelibre` namespace can read these values: limit these rights.
 
 === Mail server
 
@@ -160,6 +195,8 @@ Without a mail server, no mail is sent and a new resident cannot finish creating
 Comprehensive documentation is available at:
 
 🌐 https://citelibre.org
+
+Step by step help, in French, for the residents and the agents, and for the IT team that deploys CiteLibre on Kubernetes: https://github.com/citelibreorg/doc[doc] repository.
 
 === Upgrading a site from the v7 images (2.0.x) to the v8 images (3.0.x)
 

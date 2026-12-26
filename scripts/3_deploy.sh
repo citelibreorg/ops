@@ -23,3 +23,8 @@ mvn -e bundlebee:apply@k8s || exit 1
 
 echo
 echo "Deployed. Run ./scripts/4_expose.sh then open http://localhost:8088/"
+echo "The passwords were generated at the first deployment. To read them:"
+echo "- back office (admin@citelibre.org, to change at the first sign-in):"
+echo "    kubectl -n citelibre get secret citelibre-keycloak-credentials -o jsonpath='{.data.backoffice-admin-password}' | base64 -d"
+echo "- Keycloak administration (admin):"
+echo "    kubectl -n citelibre get secret citelibre-keycloak-credentials -o jsonpath='{.data.admin-password}' | base64 -d"

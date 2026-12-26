@@ -37,7 +37,7 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   Descriptors with `await` wait up to `bundlebee.apply.descriptorAwaitTimeout`
   (5 min in `pom.xml`: Keycloak first start, SQL imports).
 - Default placeholder values: `<properties>` of `pom.xml` (local dev
-  values, incl. the dev OAuth2 client secrets). Override with `-D<placeholder>=…`.
+  values, incl. the database passwords). Override with `-D<placeholder>=…`.
   Do not import them from a file (`bundlebee-placeholder-import-*`): the plugin turns such a
   file into arguments that win over `-D`.
 - `scripts/0_install.sh` … `8_delete.sh` wrap minikube around these commands
@@ -72,12 +72,20 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   database the core SQL stores 86400 (a property or an environment variable does nothing):
   change it in the back office. Taking over a v7 database: `REPRISE-BASE-V7.md` in `packaging`.
 - The Keycloak clients only allow `/*` as redirect URI: any address of the host Keycloak is
-  served on (`KC_HOSTNAME`), so nothing to declare for a new address. The Keycloak dump is
-  already at the version of the image (no migration at the first start): regenerate it when the
-  version changes, and keep one collation (`utf8mb4_unicode_520_ci`, database and tables).
+  served on (`KC_HOSTNAME`), so nothing to declare for a new address. No Keycloak dump
+  here (it would publish keys, secrets and accounts): `resources/sql/keycloak/00-init.sql` only sets
+  the collation (`utf8mb4_unicode_520_ci`, one for the database and its tables), and
+  `start --import-realm` creates the realms of `resources/keycloak/realms/`, only when they do not
+  exist. Keep these files minimal (what differs from the Keycloak defaults), with `${ENV}` for every
+  secret. The import ignores `temporary` on a password: use `requiredActions`.
   `citelibre.public.url` (default `http://localhost:8088`)
   drives Lutece URLs and `KC_HOSTNAME`; server-to-server calls (token, userinfo) use
   `http://citelibre-keycloak:8080/keycloak`.
+- Keycloak credentials: the `citelibre-keycloak-credentials` Job (`create_credentials.sh`, own
+  ServiceAccount limited to this Secret) creates the Secret of the same name and never changes an
+  existing key. The `sync-client-secrets` initContainer of Keycloak copies the client secrets into an
+  existing database at each start. A new secret: add its key to `SECRET_KEYS` in `job.json`. Never put
+  one in a ConfigMap, a placeholder or this repo.
 - Databases are created by `database-init-template` (ConfigMap + Job), parameterized by
   `dbinit.name` (= folder `bundlebee/resources/sql/<dbinit.name>/`, files imported in
   alphabetical order) and `dbinit.database`. `resources/sql/init_db.sh` is idempotent
@@ -88,7 +96,8 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
 - A ConfigMap read through `envFrom` must be created before its Deployment: put it in
   its own alveolus listed before the template, with `chainDependencies: true`
   (see `citelibre-rendezvous`).
-- SQL files and the Keycloak theme are copies of the `demo` repo files: keep them in sync.
+- The RendezVous SQL files and the Keycloak theme are copies of the `demo` repo files: keep them in
+  sync. The Keycloak realms are not a copy: report a change of the `demo` realms by hand.
   This repo targets production: never copy the `demo` data sets here (e.g.
   `03-demo-appointments.sql`), only what a fresh instance needs.
 - A dump that is not valid UTF-8 (binary blobs) or too big for `data` goes gzipped in
@@ -104,8 +113,9 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   needs it (map zones, assignment to a unit).
 - Keycloak needs ≥ 2Gi (OOMKilled at 1Gi during its startup build).
 - Every apply restarts the pods: the templates put `deploy.at` in the pod labels.
-- `bundlebee:lint@k8s` must stay clean (only the "replicas >= 3" warnings are
-  expected): pods use the `citelibre` ServiceAccount (no token automount) and set
+- `bundlebee:lint@k8s` must stay clean (only the "replicas >= 3" warnings and the
+  two about the RoleBinding of the credentials Job are expected; `read-secret-from-env-var` is
+  ignored in `manifest.json`, Keycloak and Lutece read these values from the environment): pods use the `citelibre` ServiceAccount (no token automount) and set
   `dnsConfig`; containers declare resources.
 
 ## Placeholder documentation

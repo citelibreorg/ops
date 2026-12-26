@@ -1,0 +1,23 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "citelibre-keycloak-realms",
+    "namespace": "{{namespace.name}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-keycloak",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "data": {
+    "citelibre_backoffice-realm.json": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/keycloak/realms/citelibre_backoffice-realm.json}}",
+    "citelibre_frontoffice-realm.json": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/keycloak/realms/citelibre_frontoffice-realm.json}}",
+    "sync_client_secrets.sh": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/keycloak/sync_client_secrets.sh}}"
+  }
+}

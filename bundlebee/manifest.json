@@ -6,6 +6,12 @@
     }
   ],
   "interpolateAlveoli": true,
+  "//": "Keycloak and Lutece only read these values from the environment: they come from a Secret",
+  "ignoredLintingRules": [
+    {
+      "name": "read-secret-from-env-var"
+    }
+  ],
   "references": [
     {
       "path": "manifests/shared.json"

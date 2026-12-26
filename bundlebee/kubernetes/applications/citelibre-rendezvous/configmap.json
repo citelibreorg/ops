@@ -43,7 +43,6 @@
     "ADMINAUTHENTICATIONOAUTH2_DATACLIENT_ADMINAUTHDATA_DATASERVERURI": "http://citelibre-keycloak:8080/keycloak/realms/citelibre_backoffice/protocol/openid-connect/userinfo",
     "ADMINAUTHENTICATIONOAUTH2_SERVER_LOGOUTENDPOINTURI": "{{citelibre.public.url}}/keycloak/realms/citelibre_backoffice/protocol/openid-connect/logout?client_id=monadmin&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-rendezvous/jsp/admin/AdminLogin.jsp",
     "ADMINAUTHENTICATIONOAUTH2_CLIENT_CLIENTID": "monadmin",
-    "ADMINAUTHENTICATIONOAUTH2_CLIENT_CLIENTSECRET": "{{citelibre-keycloak.backoffice.client.secret}}",
     "ADMINAUTHENTICATIONOAUTH2_URL_DOLOGOUT": "{{citelibre.public.url}}/keycloak/realms/citelibre_backoffice/protocol/openid-connect/logout?client_id=monadmin&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-rendezvous/jsp/admin/AdminLogin.jsp",
     "ADMINAUTHENTICATIONOAUTH2_URL_LOGIN_PAGE": "servlet/plugins/oauth2/callback?data_client=adminAuthData&handler_name=adminOauth2Handler",
     "LUTECE_ADMIN_LOGOUT_URL": "{{citelibre.public.url}}/keycloak/realms/citelibre_backoffice/protocol/openid-connect/logout?client_id=monadmin&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-rendezvous/jsp/admin/AdminLogin.jsp",
@@ -63,7 +62,6 @@
     "OAUTH2_SERVER_AUTHORIZATIONENDPOINTURI": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/auth",
     "OAUTH2_SERVER_TOKENENDPOINTURI": "http://citelibre-keycloak:8080/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/token",
     "OAUTH2_SERVER_LOGOUTENDPOINTURI": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/logout?client_id=moncompte&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-rendezvous/",
-    "OAUTH2_CLIENT_CLIENTID": "moncompte",
-    "OAUTH2_CLIENT_CLIENTSECRET": "{{citelibre-keycloak.frontoffice.client.secret}}"
+    "OAUTH2_CLIENT_CLIENTID": "moncompte"
   }
 }

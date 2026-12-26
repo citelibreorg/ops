@@ -75,7 +75,7 @@
         <!-- placeholder descriptions are incomplete, see AGENTS.md -->
         <bundlebee.placeholder-extract.skip>true</bundlebee.placeholder-extract.skip>
 
-        <!-- Default placeholder values (local development, incl. passwords and OAuth2 secrets), described in
+        <!-- Default placeholder values (local development, incl. the database passwords), described in
              bundlebee/placeholders.descriptions.properties. They are Maven properties so that they can be overridden
              with -D<placeholder>=<value>: a file imported by the plugin (bundlebee-placeholder-import-*) has a higher
              priority than -D. -->
@@ -95,8 +95,6 @@
         <citelibre.mail.from>no-reply@citelibre.org</citelibre.mail.from>
         <citelibre.mail.starttls>false</citelibre.mail.starttls>
         <citelibre.public.url>http://localhost:8088</citelibre.public.url>
-        <citelibre-keycloak.backoffice.client.secret>moncompte</citelibre-keycloak.backoffice.client.secret>
-        <citelibre-keycloak.frontoffice.client.secret>moncompte</citelibre-keycloak.frontoffice.client.secret>
     </properties>
 
     <build>

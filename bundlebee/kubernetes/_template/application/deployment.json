@@ -55,6 +55,24 @@
                     "fieldPath": "metadata.namespace"
                   }
                 }
+              },
+              {
+                "name": "ADMINAUTHENTICATIONOAUTH2_CLIENT_CLIENTSECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "backoffice-client-secret"
+                  }
+                }
+              },
+              {
+                "name": "OAUTH2_CLIENT_CLIENTSECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "frontoffice-client-secret"
+                  }
+                }
               }
             ],
             "envFrom": [

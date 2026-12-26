@@ -37,12 +37,90 @@
             { "name": "ndots", "value": "{{citelibre.dns.ndots:-2}}" }
           ]
         },
+        "initContainers": [
+          {
+            "name": "sync-client-secrets",
+            "image": "{{citelibre.image.registry:-docker.io}}/mariadb:{{citelibre-mariadb.version:-10.6}}",
+            "imagePullPolicy": "IfNotPresent",
+            "command": ["sh", "/init/sync_client_secrets.sh"],
+            "env": [
+              { "name": "MYSQL_PWD", "value": "{{citelibre-mariadb.password:-citelibre}}" },
+              { "name": "DATABASE_USER", "value": "{{citelibre-mariadb.user:-citelibre}}" },
+              { "name": "DATABASE_HOST", "value": "citelibre-mariadb" },
+              { "name": "DATABASE_NAME", "value": "{{citelibre-keycloak.database:-keycloak}}" },
+              {
+                "name": "CITELIBRE_BACKOFFICE_CLIENT_SECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "backoffice-client-secret"
+                  }
+                }
+              },
+              {
+                "name": "CITELIBRE_FRONTOFFICE_CLIENT_SECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "frontoffice-client-secret"
+                  }
+                }
+              }
+            ],
+            "resources": {
+              "requests": { "memory": "64Mi", "cpu": "50m" },
+              "limits": { "memory": "128Mi", "cpu": "500m" }
+            },
+            "volumeMounts": [
+              { "name": "realms", "subPath": "sync_client_secrets.sh", "mountPath": "/init/sync_client_secrets.sh", "readOnly": true }
+            ]
+          }
+        ],
         "containers": [
           {
             "name": "citelibre-keycloak",
             "image": "{{citelibre.image.registry:-docker.io}}/keycloak/keycloak:{{citelibre-keycloak.version:-26.8.4-2}}",
             "imagePullPolicy": "IfNotPresent",
-            "args": ["start"],
+            "command": ["sh", "-c"],
+            "args": ["if [ -n \"$CITELIBRE_MAIL_USERNAME\" ]; then export CITELIBRE_MAIL_AUTH=true; else export CITELIBRE_MAIL_AUTH=false; fi; exec /opt/keycloak/bin/kc.sh start --import-realm"],
+            "env": [
+              {
+                "name": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "admin-password"
+                  }
+                }
+              },
+              {
+                "name": "CITELIBRE_BACKOFFICE_ADMIN_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "backoffice-admin-password"
+                  }
+                }
+              },
+              {
+                "name": "CITELIBRE_BACKOFFICE_CLIENT_SECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "backoffice-client-secret"
+                  }
+                }
+              },
+              {
+                "name": "CITELIBRE_FRONTOFFICE_CLIENT_SECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-keycloak-credentials",
+                    "key": "frontoffice-client-secret"
+                  }
+                }
+              }
+            ],
             "envFrom": [
               { "configMapRef": { "name": "citelibre-keycloak" } }
             ],
@@ -74,11 +152,19 @@
               "periodSeconds": 30
             },
             "volumeMounts": [
-              { "name": "themes", "mountPath": "/opt/keycloak/themes/citelibre" }
+              { "name": "themes", "mountPath": "/opt/keycloak/themes/citelibre" },
+              { "name": "realms", "subPath": "citelibre_backoffice-realm.json", "mountPath": "/opt/keycloak/data/import/citelibre_backoffice-realm.json", "readOnly": true },
+              { "name": "realms", "subPath": "citelibre_frontoffice-realm.json", "mountPath": "/opt/keycloak/data/import/citelibre_frontoffice-realm.json", "readOnly": true }
             ]
           }
         ],
         "volumes": [
+          {
+            "name": "realms",
+            "configMap": {
+              "name": "citelibre-keycloak-realms"
+            }
+          },
           {
             "name": "themes",
             "configMap": {
