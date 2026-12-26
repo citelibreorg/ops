@@ -10,7 +10,7 @@
       "app.kubernetes.io/managed-by": "bundlebee",
       "deploy.by": "{{user.name:-unknown}}",
       "deploy.at": "{{bundlebee.deploytime:-unset}}",
-      "app.kubernetes.io/version": "{{citelibre-keycloak.version:-26.3.3-0}}"
+      "app.kubernetes.io/version": "{{citelibre-keycloak.version:-26.8.4-2}}"
     },
     "annotations": {
       "io.yupiik.bundlebee/putOnUpdate": "true"
@@ -40,9 +40,9 @@
         "containers": [
           {
             "name": "citelibre-keycloak",
-            "image": "{{citelibre.image.registry:-docker.io}}/keycloak/keycloak:{{citelibre-keycloak.version:-26.3.3-0}}",
+            "image": "{{citelibre.image.registry:-docker.io}}/keycloak/keycloak:{{citelibre-keycloak.version:-26.8.4-2}}",
             "imagePullPolicy": "IfNotPresent",
-            "args": ["start", "--spi-login-protocol-openid-connect-legacy-logout-redirect-uri=true"],
+            "args": ["start"],
             "envFrom": [
               { "configMapRef": { "name": "citelibre-keycloak" } }
             ],
