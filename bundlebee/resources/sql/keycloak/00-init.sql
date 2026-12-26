@@ -2445,7 +2445,7 @@ CREATE TABLE `IDENTITY_PROVIDER` (
   `ENABLED` bit(1) NOT NULL DEFAULT b'0',
   `PROVIDER_ALIAS` varchar(255) DEFAULT NULL,
   `PROVIDER_ID` varchar(255) DEFAULT NULL,
-  `STORE_TOKEN` tinyint(1),
+  `STORE_TOKEN` tinyint(1) DEFAULT NULL,
   `AUTHENTICATE_BY_DEFAULT` tinyint(1) DEFAULT NULL,
   `REALM_ID` varchar(36) DEFAULT NULL,
   `ADD_TOKEN_ROLE` tinyint(1) DEFAULT NULL,
@@ -2454,7 +2454,7 @@ CREATE TABLE `IDENTITY_PROVIDER` (
   `POST_BROKER_LOGIN_FLOW_ID` varchar(36) DEFAULT NULL,
   `PROVIDER_DISPLAY_NAME` varchar(255) DEFAULT NULL,
   `LINK_ONLY` tinyint(1) DEFAULT NULL,
-  `HIDE_ON_LOGIN` tinyint(1),
+  `HIDE_ON_LOGIN` tinyint(1) DEFAULT NULL,
   PRIMARY KEY (`INTERNAL_ID`),
   UNIQUE KEY `UK_2DAELWNIBJI49AVXSRTUF6XJ33` (`PROVIDER_ALIAS`,`REALM_ID`),
   KEY `IDX_IDENT_PROV_REALM` (`REALM_ID`),
@@ -4009,7 +4009,7 @@ LOCK TABLES `REALM` WRITE;
 /*!40000 ALTER TABLE `REALM` DISABLE KEYS */;
 INSERT INTO `REALM` VALUES ('citelibre_backoffice',60,300,300,'keycloak.v3','keycloak.v2','keycloak',0x01,0x00,0,'citelibre','citelibre_backoffice',0,NULL,0x00,0x00,0x00,0x00,'EXTERNAL',1800,36000,0x00,0x00,'a6c20c61-1a04-49b9-b18f-f02f91ee3c83',1800,0x00,NULL,0x00,0x00,0x00,0x00,0,1,30,6,'HmacSHA1','totp','7ab2124f-def5-46e2-b127-2a19a1293a6f','5b2590c3-2295-45ca-a570-e753369f86cf','202765fa-33b5-410d-9407-9ae3d28c9a1b','cf911d31-4968-4d58-8016-e7788ff904d0','dea2f890-064b-423c-bdce-6582eb747b0f',2592000,0x00,900,0x01,0x00,'20945af7-f60e-40c7-a1e8-7c27fe534f43',0,0x00,0,0,'954b7409-9776-4a03-a57a-4b821a506bb3','Back Office'),
 ('master',60,300,60,NULL,NULL,NULL,0x01,0x00,0,NULL,'master',0,NULL,0x00,0x00,0x00,0x00,'EXTERNAL',1800,36000,0x00,0x00,'eabd59b2-33cc-4adc-9a53-3d430f9afeb5',1800,0x00,NULL,0x00,0x00,0x00,0x00,0,1,30,6,'HmacSHA1','totp','68e10f8f-ee12-4bc1-afe1-b95327619e38','7bfc9c6a-2a40-48e4-8330-ef101bec5feb','673aef93-5589-4e70-8298-129f631154ce','340304d5-af3e-4678-b425-20ceba497178','7048876d-c317-419e-a65b-8694caaab3ef',2592000,0x00,900,0x01,0x00,'31be78b4-e9c6-498b-b2b7-c3674a01c069',0,0x00,0,0,'65dccacf-34da-42c4-ac03-7092d3352aaf','Keycloak'),
-('Paris',60,300,300,'keycloak.v3','keycloak.v2','keycloak',0x01,0x00,0,'citelibre','citelibre_frontoffice',0,NULL,0x01,0x00,0x00,0x00,'EXTERNAL',1800,36000,0x00,0x00,'0223e96b-970c-4c51-b5a4-8506a6796495',1800,0x00,NULL,0x01,0x00,0x00,0x00,0,1,30,6,'HmacSHA1','totp','e138699f-85eb-4deb-b468-89700860bdc9','a2a6d8b2-1b6b-4228-9eaa-101d075f985c','3ed66797-d897-42ed-beae-604c69e16b50','62c005f5-e49f-45d6-9940-73e9fa2e94a8','073dcf56-7d66-4cd1-86f0-beb90e10e15a',2592000,0x00,900,0x01,0x00,'d951a7b7-a7fc-4f02-8a9b-0173f2465007',0,0x00,0,0,'7d99c081-e4a1-42c6-83a7-5008d7f54890','Front Office');
+('Paris',60,300,300,'keycloak.v3','keycloak.v2','keycloak',0x01,0x00,0,'citelibre','citelibre_frontoffice',0,'length(12) and notUsername(undefined) and notEmail(undefined)',0x01,0x00,0x01,0x00,'EXTERNAL',1800,36000,0x00,0x01,'0223e96b-970c-4c51-b5a4-8506a6796495',1800,0x01,'fr',0x01,0x00,0x00,0x00,0,1,30,6,'HmacSHA1','totp','e138699f-85eb-4deb-b468-89700860bdc9','a2a6d8b2-1b6b-4228-9eaa-101d075f985c','3ed66797-d897-42ed-beae-604c69e16b50','62c005f5-e49f-45d6-9940-73e9fa2e94a8','073dcf56-7d66-4cd1-86f0-beb90e10e15a',2592000,0x00,900,0x01,0x00,'d951a7b7-a7fc-4f02-8a9b-0173f2465007',0,0x00,0,0,'7d99c081-e4a1-42c6-83a7-5008d7f54890','CiteLibre');
 /*!40000 ALTER TABLE `REALM` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -4063,10 +4063,10 @@ INSERT INTO `REALM_ATTRIBUTE` VALUES ('_browser_header.contentSecurityPolicy','c
 ('actionTokenGeneratedByAdminLifespan','citelibre_backoffice','43200'),
 ('actionTokenGeneratedByAdminLifespan','Paris','43200'),
 ('actionTokenGeneratedByUserLifespan','citelibre_backoffice','300'),
-('actionTokenGeneratedByUserLifespan','Paris','300'),
+('actionTokenGeneratedByUserLifespan','Paris','3600'),
 ('bruteForceProtected','citelibre_backoffice','false'),
 ('bruteForceProtected','master','false'),
-('bruteForceProtected','Paris','false'),
+('bruteForceProtected','Paris','true'),
 ('bruteForceStrategy','citelibre_backoffice','MULTIPLE'),
 ('bruteForceStrategy','Paris','MULTIPLE'),
 ('cibaAuthRequestedUserHint','citelibre_backoffice','login_hint'),
@@ -4097,7 +4097,7 @@ INSERT INTO `REALM_ATTRIBUTE` VALUES ('_browser_header.contentSecurityPolicy','c
 ('displayNameHtml','Paris',''),
 ('failureFactor','citelibre_backoffice','30'),
 ('failureFactor','master','30'),
-('failureFactor','Paris','30'),
+('failureFactor','Paris','10'),
 ('firstBrokerLoginFlowId','citelibre_backoffice','a3a6bfd2-72a8-486c-881d-112031f766c0'),
 ('firstBrokerLoginFlowId','master','a97b975d-db29-407d-aeb5-5b8fc84ef87e'),
 ('firstBrokerLoginFlowId','Paris','24bdccc1-001d-4c65-819f-dfedf0de1a91'),
@@ -4366,7 +4366,8 @@ CREATE TABLE `REALM_SUPPORTED_LOCALES` (
 LOCK TABLES `REALM_SUPPORTED_LOCALES` WRITE;
 /*!40000 ALTER TABLE `REALM_SUPPORTED_LOCALES` DISABLE KEYS */;
 INSERT INTO `REALM_SUPPORTED_LOCALES` VALUES ('citelibre_backoffice',''),
-('Paris','');
+('Paris','en'),
+('Paris','fr');
 /*!40000 ALTER TABLE `REALM_SUPPORTED_LOCALES` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5090,8 +5091,8 @@ CREATE TABLE `USER_ENTITY` (
 
 LOCK TABLES `USER_ENTITY` WRITE;
 /*!40000 ALTER TABLE `USER_ENTITY` DISABLE KEYS */;
-INSERT INTO `USER_ENTITY` VALUES ('094a2be3-d4a7-4325-aa90-b8c8302ede5e','test@citelibre.org','test@citelibre.org',0x00,0x01,NULL,'test','test','Paris','test',1684333554809,NULL,0,NULL),
-('2082746c-ea28-42dc-a0b1-c06dab0c2c14','test@test.com','test@test.com',0x00,0x01,NULL,'test','test','Paris','test@test.com',1684330897965,NULL,0,NULL),
+INSERT INTO `USER_ENTITY` VALUES ('094a2be3-d4a7-4325-aa90-b8c8302ede5e','test@citelibre.org','test@citelibre.org',0x01,0x01,NULL,'test','test','Paris','test',1684333554809,NULL,0,NULL),
+('2082746c-ea28-42dc-a0b1-c06dab0c2c14','test@test.com','test@test.com',0x01,0x01,NULL,'test','test','Paris','test@test.com',1684330897965,NULL,0,NULL),
 ('925c1cc8-1604-4883-9157-87520be2f4b7','admin@citelibre.org','admin@citelibre.org',0x01,0x01,NULL,'Admin','Admin','citelibre_backoffice','admin',1734621509966,NULL,0,NULL),
 ('bb2e51c8-b514-400f-a883-1e03d033839b',NULL,'e0f3edab-9a96-48ec-803e-41624c9cf4a1',0x00,0x01,NULL,NULL,NULL,'master','admin',1684325167023,NULL,0,NULL);
 /*!40000 ALTER TABLE `USER_ENTITY` ENABLE KEYS */;

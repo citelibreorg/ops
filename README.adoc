@@ -139,6 +139,22 @@ The residents can choose the light or dark mode with a button in the menu; until
 
 The public address is the `citelibre.public.url` placeholder (`http://localhost:8088` by default). Set it before deploying: Lutece and Keycloak follow it, there is nothing to declare in Keycloak.
 
+=== Mail server
+
+The confirmations of the applications, the address check of a new resident account and the lost password mail go through the SMTP server of the `citelibre.mail.*` placeholders. Set them before the first deployment, for instance:
+
+[source,bash]
+----
+mvn -e bundlebee:apply@k8s -Dcitelibre.mail.server=smtp.example.org -Dcitelibre.mail.port=587 -Dcitelibre.mail.starttls=true -Dcitelibre.mail.username=<user> -Dcitelibre.mail.password=<password> -Dcitelibre.mail.from=no-reply@example.org
+----
+
+Without a mail server, no mail is sent and a new resident cannot finish creating an account. The applications take a new value at each deployment. Keycloak only reads them when its database is created: change them later in its administration (_Realm settings_, _Email_).
+
+=== Accounts
+
+* **Residents** create their account themselves: _Enregistrement_ link of the sign-in page, link received by mail to check the address, then choice of a password (12 characters at least). They can ask for a new password from the same page.
+* **Agents** are created by an administrator, in the `citelibre_backoffice` realm of the Keycloak administration (_Users_, _Add user_, with the email address as username), then invited by mail to choose a password (_Credentials_, _Credential Reset_, _Update Password_, _Send Email_). At the first sign-in, the account is created in the back office without any right: give the rights and the roles there (_Gestion des utilisateurs_), in each application.
+
 == 📖 Documentation
 
 Comprehensive documentation is available at:

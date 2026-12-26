@@ -60,6 +60,13 @@
     "MYLUTECE_URL_DOLOGOUT": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/logout?client_id=moncompte&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-serviceez/",
     "MYLUTECE_OAUTH2_DATACLIENT_AUTHDATA_DATASERVERURI": "http://citelibre-keycloak:8080/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/userinfo",
 
+    "MAIL_SERVER": "{{citelibre.mail.server}}",
+    "MAIL_SERVER_PORT": "{{citelibre.mail.port}}",
+    "MAIL_USERNAME": "{{citelibre.mail.username:-}}",
+    "MAIL_PASSWORD": "{{citelibre.mail.password:-}}",
+    "MAIL_SERVER_STARTTLS_ENABLE": "{{citelibre.mail.starttls}}",
+    "MAIL_NOREPLY_EMAIL": "{{citelibre.mail.from}}",
+
     "OAUTH2_SERVER_ISSUER": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice",
     "OAUTH2_SERVER_ENABLEJWTPARSER": "false",
     "OAUTH2_SERVER_AUTHORIZATIONENDPOINTURI": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/auth",
