@@ -1,0 +1,31 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "citelibre-home",
+    "namespace": "{{namespace.name}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-home",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "data": {
+    "nginx.conf": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/nginx.conf}}",
+    "index.html": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/index.html}}",
+    "home.js": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/home.js}}",
+    "favicon-citelibre.svg": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/images/favicon-citelibre.svg}}",
+    "logo-pack-dark.min.svg": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/images/logo-pack-dark.min.svg}}",
+    "logo-pack-light.min.svg": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/home/images/logo-pack-light.min.svg}}"
+  },
+  "binaryData": {
+    "Montserrat-Regular.woff2": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/home/fonts/Montserrat-Regular.woff2}}",
+    "Montserrat-SemiBold.woff2": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/home/fonts/Montserrat-SemiBold.woff2}}",
+    "Montserrat-Bold.woff2": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/home/fonts/Montserrat-Bold.woff2}}"
+  }
+}

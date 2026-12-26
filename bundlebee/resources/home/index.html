@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CiteLibre</title>
+	<link rel="icon" href="/images/favicon-citelibre.svg">
+	<style>
+		/* Colors and font of the CiteLibre theme, nothing loaded from another site */
+		@font-face { font-family: Montserrat; font-weight: 400; src: url(/fonts/Montserrat-Regular.woff2) format("woff2"); font-display: swap; }
+		@font-face { font-family: Montserrat; font-weight: 600; src: url(/fonts/Montserrat-SemiBold.woff2) format("woff2"); font-display: swap; }
+		@font-face { font-family: Montserrat; font-weight: 700; src: url(/fonts/Montserrat-Bold.woff2) format("woff2"); font-display: swap; }
+		:root {
+			color-scheme: light dark;
+			--ink: #0A1A2B; --title: #0E3968; --soft: #495E7E; --link: #2A52E0; --page: #fff; --band: #EEF3FF; --line: #D5DCE5; --mark: #3C67FF; --on-mark: #fff;
+			--city: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 260' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M60 90l50-29 50 29-50 29zM60 90v170M160 90v170M110 119v141M74 118l22 13M74 142l22 13M74 166l22 13M74 190l22 13M124 131l22-13M124 155l22-13M124 179l22-13M160 150l50-29 50 29-50 29zM260 150v110M210 179v81M174 178l22 13M174 202l22 13M224 191l22-13M224 215l22-13M260 50l50-29 50 29-50 29zM260 50v100M360 50v210M310 79v181M274 78l22 13M274 102l22 13M274 126l22 13M274 150l22 13M324 91l22-13M324 115l22-13M324 139l22-13M324 163l22-13M324 187l22-13M360 170l50-29 50 29-50 29zM460 170v90M410 199v61M374 198l22 13M424 211l22-13'/%3E%3C/svg%3E");
+		}
+		@media (prefers-color-scheme: dark) {
+			:root { --ink: #E7EBF0; --title: #fff; --soft: #B8C3D1; --link: #A7BCFF; --page: #212529; --band: #071F32; --line: #495E7E; --mark: #A7BCFF; --on-mark: #071F32; }
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.6 Montserrat, Arial, sans-serif; }
+		.wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+		a { color: var(--link); text-underline-offset: .2em; }
+		a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 4px; }
+		h1, h2, h3 { margin: 0; color: var(--title); line-height: 1.2; }
+		h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.02em; }
+		h2 { font-size: 1.4rem; margin-bottom: 1.25rem; }
+		h3 { font-size: 1.2rem; }
+		p { margin: .5rem 0 0; }
+		ul { list-style: none; margin: 0; padding: 0; }
+		.top { padding-block: 1rem; }
+		.top img { display: block; height: 2.6rem; }
+		.band { position: relative; background: var(--band); overflow: hidden; }
+		.band .wrap { padding-block: 3rem; }
+		.band p { max-width: 34em; }
+		.band::after { content: ""; position: absolute; inset-block: 1.25rem 0; right: max(1.25rem, calc((100% - 68rem) / 2)); width: 22rem; background: var(--mark); opacity: .5; -webkit-mask: var(--city) no-repeat right bottom / contain; mask: var(--city) no-repeat right bottom / contain; }
+		main { padding-block: 3rem; display: grid; gap: 3.5rem; }
+		.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem 3rem; }
+		.apps li { border-top: 3px solid var(--mark); padding-top: 1rem; display: flex; flex-direction: column; }
+		.apps .go { margin-top: auto; padding-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+		.main { background: var(--mark); color: var(--on-mark); font-weight: 600; text-decoration: none; padding: .7rem 1.1rem; border-radius: 6px; }
+		.main:hover { text-decoration: underline; }
+		.off { display: none; color: var(--soft); }
+		.stopped { border-color: var(--line) !important; }
+		.stopped .off { display: block; }
+		.stopped .go { display: none; }
+		.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); column-gap: 3rem; }
+		.tools li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding-block: .7rem; border-top: 1px solid var(--line); }
+		.tools a { font-weight: 600; } .tools span { color: var(--soft); }
+		.tools .stopped a { color: var(--soft); text-decoration: none; pointer-events: none; }
+		.tools .stopped span::after { content: " (not available)"; }
+		[hidden] { display: none !important; }
+		@media (max-width: 45rem) { .band::after { width: 14rem; opacity: .2; } .tools { grid-template-columns: 1fr; } }
+	</style>
+</head>
+<body>
+<header>
+	<div class="wrap top"><picture><source srcset="/images/logo-pack-light.min.svg" media="(prefers-color-scheme: dark)"><img src="/images/logo-pack-dark.min.svg" alt="CiteLibre"></picture></div>
+	<div class="band"><div class="wrap">
+		<h1>CiteLibre</h1>
+		<p>Online services of your city.</p>
+	</div></div>
+</header>
+<main class="wrap">
+	<section>
+		<h2>Services</h2>
+		<ul class="apps">
+			<li data-check="/citelibre-rendezvous/jsp/site/Portal.jsp">
+				<h3>RendezVous</h3>
+				<p>Book, cancel and manage appointments.</p>
+				<p class="off">Not available at the moment.</p>
+				<p class="go"><a class="main" href="/citelibre-rendezvous/jsp/site/Portal.jsp?page=appointment&amp;view=getViewFormList">Open as a user</a> <a href="/citelibre-rendezvous/jsp/admin/AdminMenu.jsp">Open as an agent</a></p>
+			</li>
+			<li data-check="/citelibre-participez/jsp/site/Portal.jsp">
+				<h3>Particip'EZ</h3>
+				<p>Report a problem in the street and follow it up.</p>
+				<p class="off">Not available at the moment.</p>
+				<p class="go"><a class="main" href="/citelibre-participez/jsp/site/Portal.jsp">Open as a user</a> <a href="/citelibre-participez/jsp/admin/AdminMenu.jsp">Open as an agent</a></p>
+			</li>
+			<li data-check="/citelibre-serviceez/jsp/site/Portal.jsp">
+				<h3>ServiceEZ</h3>
+				<p>Create online forms and process the requests.</p>
+				<p class="off">Not available at the moment.</p>
+				<p class="go"><a class="main" href="/citelibre-serviceez/jsp/site/Portal.jsp">Open as a user</a> <a href="/citelibre-serviceez/jsp/admin/AdminMenu.jsp">Open as an agent</a></p>
+			</li>
+		</ul>
+	</section>
+	<!-- optional deployment, https://github.com/citelibreorg/doc: only shown when it answers -->
+	<section id="doc" hidden>
+		<h2>Help</h2>
+		<p><a href="/aide/">Read the user documentation</a> (in French)</p>
+	</section>
+	<section>
+		<h2>Administration</h2>
+		<ul class="tools">
+			<li data-check="/keycloak/admin/"><a href="/keycloak/admin/">Keycloak</a><span>accounts and single sign-on</span></li>
+		</ul>
+	</section>
+</main>
+<script src="/home.js"></script>
+</body>
+</html>

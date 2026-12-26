@@ -41,7 +41,7 @@ CiteLibre is split into three repositories:
 | Kubernetes descriptors: namespace, templates (application, database, database init job), platform components, applications, ingress
 
 | `bundlebee/resources/`
-| Files injected in the descriptors: database init script and SQL files (one folder per database), Keycloak theme
+| Files injected in the descriptors: database init script and SQL files (one folder per database), Keycloak theme, home page
 
 | `pom.xml` (`<properties>`)
 | Default placeholder values (local development values, passwords included)
@@ -56,8 +56,9 @@ CiteLibre is split into three repositories:
 == 🧱 What is deployed
 
 * **Platform**: MariaDB (shared by all databases), Elasticsearch, Solr and Keycloak (realms `citelibre_backoffice` / `citelibre_frontoffice`, CiteLibre login theme).
-* **Applications**: CiteLibre RendezVous and Particip'EZ (Service'EZ is not packaged yet).
-* **Ingress**: a single entry point serving `/keycloak`, `/citelibre-rendezvous`, `/citelibre-participez` and `/citelibre-serviceez`, like the httpd of the demo.
+* **Applications**: CiteLibre RendezVous, Particip'EZ and ServiceEZ.
+* **Home page**: static page at the root of the site, with a link to each service (`bundlebee/resources/home/`). A service that does not answer is shown as not available.
+* **Ingress**: a single entry point serving the home page on `/`, and `/keycloak`, `/citelibre-rendezvous`, `/citelibre-participez` and `/citelibre-serviceez`, like the httpd of the demo.
 
 Each database (`keycloak`, `rendezvous`, `participez`, `serviceez`) is created by a Job that imports the SQL files of `bundlebee/resources/sql/<name>/` (`*.sql`, and `*.sql.gz` when a dump is gzipped). The Job is idempotent (it does nothing when the database already exists), so redeploying is safe. To reset a database, drop it and redeploy. On Minikube the MariaDB data stays in `/opt/data/mariadb-local` after `5_destroy.sh`: remove it (`minikube ssh -- sudo rm -rf /opt/data/mariadb-local`) to start from scratch.
 
@@ -125,6 +126,7 @@ On the `migration-v8` branch the CiteLibre images are not published on Docker Hu
 
 The first deployment takes a few minutes (database imports, Keycloak first start). Then, with `4_expose.sh` running:
 
+- Home page at http://localhost:8088/
 - RendezVous back office at http://localhost:8088/citelibre-rendezvous/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
 - RendezVous front office at http://localhost:8088/citelibre-rendezvous/jsp/site/Portal.jsp : test@citelibre.org/citelibre
 - Particip'EZ back office at http://localhost:8088/citelibre-participez/jsp/admin/AdminMenu.jsp : admin@citelibre.org/citelibre
@@ -135,7 +137,7 @@ The first deployment takes a few minutes (database imports, Keycloak first start
 
 The residents can choose the light or dark mode with a button in the menu; until they do, the site follows their device. To remove the button, untick _L'utilisateur peut gérer le thème clair ou sombre_ (`portal.theme.site_property.menu.user.themes.switch.checkbox`) in the back office, _Gestion des propriétés du site_.
 
-The applications must be reached on `http://localhost:<port>`: the Keycloak clients only allow `http://localhost*` redirect URIs. The port is the `citelibre.public.url` placeholder (`http://localhost:8088` by default).
+The public address is the `citelibre.public.url` placeholder (`http://localhost:8088` by default). Set it before deploying: Lutece and Keycloak follow it, there is nothing to declare in Keycloak.
 
 == 📖 Documentation
 

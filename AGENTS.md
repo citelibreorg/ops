@@ -54,7 +54,9 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   Keycloak (`KC_HTTP_RELATIVE_PATH=/keycloak`, theme from a ConfigMap). Applications:
   RendezVous, ParticipEZ and ServiceEZ (generic `application-template`, env in
   `kubernetes/applications/citelibre-<app>/configmap.json`). One nginx Ingress serves
-  `/keycloak` and `/citelibre-<app>`.
+  `/keycloak`, `/citelibre-<app>` and, on `/`, the home page (`citelibre-home`: static nginx, page
+  and fonts of `bundlebee/resources/home/` in a ConfigMap). It is a copy of the `demo` home page
+  without the demo accounts and the tools that are not exposed here: keep these out of it.
 - On the `migration-v8` branch RendezVous (`3.0.0-beta-01-SNAPSHOT`), ServiceEZ and ParticipEZ
   (`2.0.0-beta-01-SNAPSHOT`) run Lutece 8 images (Open Liberty): datasource from
   `PORTAL_SERVERNAME` / `PORTAL_DBNAME` (no `PORTAL_URL`), MicroProfile health probes
@@ -69,8 +71,11 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   `mailSender` daemon, whose interval is 24 h: the RendezVous dump sets 60 s. On an empty
   database the core SQL stores 86400 (a property or an environment variable does nothing):
   change it in the back office. Taking over a v7 database: `REPRISE-BASE-V7.md` in `packaging`.
-- Public URLs must be `http://localhost*`: the Keycloak clients (demo realm data) only
-  allow these redirect URIs. `citelibre.public.url` (default `http://localhost:8088`)
+- The Keycloak clients only allow `/*` as redirect URI: any address of the host Keycloak is
+  served on (`KC_HOSTNAME`), so nothing to declare for a new address. The Keycloak dump is
+  already at the version of the image (no migration at the first start): regenerate it when the
+  version changes, and keep one collation (`utf8mb4_unicode_520_ci`, database and tables).
+  `citelibre.public.url` (default `http://localhost:8088`)
   drives Lutece URLs and `KC_HOSTNAME`; server-to-server calls (token, userinfo) use
   `http://citelibre-keycloak:8080/keycloak`.
 - Databases are created by `database-init-template` (ConfigMap + Job), parameterized by

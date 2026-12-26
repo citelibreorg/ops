@@ -144,6 +144,20 @@
       }
     },
     {
+      "name": "citelibre-home",
+      "descriptors": [
+        {
+          "name": "components/home/configmap.json"
+        },
+        {
+          "name": "components/home/service.json"
+        },
+        {
+          "name": "components/home/deployment.json"
+        }
+      ]
+    },
+    {
       "name": "citelibre-ingress",
       "descriptors": [
         {
@@ -164,6 +178,9 @@
         },
         {
           "name": "citelibre-serviceez"
+        },
+        {
+          "name": "citelibre-home"
         },
         {
           "name": "citelibre-ingress"

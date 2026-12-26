@@ -42,6 +42,11 @@
               "path": "/citelibre-serviceez",
               "pathType": "Prefix",
               "backend": { "service": { "name": "citelibre-serviceez", "port": { "number": 80 } } }
+            },
+            {
+              "path": "/",
+              "pathType": "Prefix",
+              "backend": { "service": { "name": "citelibre-home", "port": { "number": 80 } } }
             }
           ]
         }

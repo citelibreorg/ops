@@ -1,9 +1,10 @@
 #!/bin/bash
-# Exposes the minikube ingress on http://localhost:8088 (the Keycloak redirect URIs only
-# allow http://localhost*). Keep it running while using the applications.
+# Exposes the minikube ingress on http://localhost:8088 (the public address by default).
+# Keep it running while using the applications.
 # The port must match the `citelibre.public.url` placeholder.
 PORT=${CITELIBRE_PORT:-8088}
 echo "CiteLibre available on http://localhost:$PORT (Ctrl+C to stop)"
+echo "- Home page:              http://localhost:$PORT/"
 echo "- RendezVous back office: http://localhost:$PORT/citelibre-rendezvous/jsp/admin/AdminMenu.jsp"
 echo "- ParticipEZ back office: http://localhost:$PORT/citelibre-participez/jsp/admin/AdminMenu.jsp"
 echo "- ServiceEZ back office:  http://localhost:$PORT/citelibre-serviceez/jsp/admin/AdminMenu.jsp"
