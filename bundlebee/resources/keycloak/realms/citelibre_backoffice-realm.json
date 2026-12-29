@@ -6,6 +6,9 @@
   "accountTheme": "keycloak.v3",
   "adminTheme": "keycloak.v2",
   "emailTheme": "keycloak",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "fr"],
+  "defaultLocale": "fr",
   "smtpServer": {
     "host": "${CITELIBRE_MAIL_SERVER}",
     "port": "${CITELIBRE_MAIL_PORT}",
