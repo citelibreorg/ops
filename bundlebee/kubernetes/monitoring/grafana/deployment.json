@@ -211,6 +211,10 @@
                 {
                   "key": "citelibre-databases.json",
                   "path": "citelibre-databases.json"
+                },
+                {
+                  "key": "citelibre-logs.json",
+                  "path": "citelibre-logs.json"
                 }
               ]
             }

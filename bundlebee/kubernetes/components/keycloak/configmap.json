@@ -28,6 +28,8 @@
     "KC_PROXY_HEADERS": "xforwarded",
     "KC_HEALTH_ENABLED": "true",
     "KC_METRICS_ENABLED": "true",
+    "CITELIBRE_TELEMETRY_DISABLED": "{{citelibre.telemetry.disabled:-true}}",
+    "CITELIBRE_TELEMETRY_ENDPOINT": "{{citelibre.telemetry.endpoint:-http://citelibre-alloy.citelibre-monitoring:4318}}",
     "KC_EVENT_METRICS_USER_ENABLED": "true",
     "KC_EVENT_METRICS_USER_EVENTS": "login",
     "KC_BOOTSTRAP_ADMIN_USERNAME": "admin",

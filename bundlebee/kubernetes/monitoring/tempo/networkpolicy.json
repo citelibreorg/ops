@@ -1,0 +1,35 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "citelibre-tempo",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-tempo",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    }
+  },
+  "spec": {
+    "podSelector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "citelibre-tempo"
+      }
+    },
+    "policyTypes": [
+      "Ingress"
+    ],
+    "ingress": [
+      {
+        "from": [
+          {
+            "podSelector": {}
+          }
+        ]
+      }
+    ]
+  }
+}

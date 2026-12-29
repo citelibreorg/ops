@@ -1,0 +1,26 @@
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "RoleBinding",
+  "metadata": {
+    "name": "citelibre-alloy",
+    "namespace": "{{namespace.name}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-alloy",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee"
+    }
+  },
+  "roleRef": {
+    "apiGroup": "rbac.authorization.k8s.io",
+    "kind": "Role",
+    "name": "citelibre-alloy"
+  },
+  "subjects": [
+    {
+      "kind": "ServiceAccount",
+      "name": "citelibre-alloy",
+      "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}"
+    }
+  ]
+}

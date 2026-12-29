@@ -62,7 +62,8 @@
               "--storage.tsdb.retention.time={{citelibre-prometheus.retention.time:-15d}}",
               "--storage.tsdb.retention.size={{citelibre-prometheus.retention.size:-4GB}}",
               "--web.enable-otlp-receiver",
-              "--web.external-url=http://localhost:9090"
+              "--web.external-url=http://localhost:9090",
+              "--enable-feature=exemplar-storage"
             ],
             "ports": [
               {

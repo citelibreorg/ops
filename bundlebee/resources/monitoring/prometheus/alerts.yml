@@ -71,9 +71,9 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.service }} renvoie trop d'erreurs"
-          description: "{{ $value | humanizePercentage }} des pages sont en erreur depuis 10 minutes. Voir le journal avec : kubectl -n citelibre logs deployment/{{ $labels.service }}"
+          description: "{{ $value | humanizePercentage }} des pages sont en erreur depuis 10 minutes. Les pages en cause sont dans le tableau « journaux et traces »."
           summary_en: "{{ $labels.service }} returns too many errors"
-          description_en: "{{ $value | humanizePercentage }} of the pages have been in error for 10 minutes. See the log with: kubectl -n citelibre logs deployment/{{ $labels.service }}"
+          description_en: "{{ $value | humanizePercentage }} of the pages have been in error for 10 minutes. The pages are in the \"logs and traces\" dashboard."
       - alert: SlowResponses
         expr: |
           label_replace(
@@ -87,6 +87,16 @@ groups:
           description: "Une page sur vingt met plus de {{ $value | printf \"%.0f\" }} secondes à répondre."
           summary_en: "{{ $labels.service }} is slow"
           description_en: "One page out of twenty takes more than {{ $value | printf \"%.0f\" }} seconds to answer."
+      # counted by Alloy in the logs of the applications
+      - alert: MailNotSent
+        expr: sum by (service) (label_replace(increase(citelibre_mail_errors_total[15m]), "service", "$1", "service_name", "(.+)")) > 2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} n'arrive pas à envoyer ses mails"
+          description: "Les usagers et les agents ne reçoivent plus rien. Vérifier le serveur de mail et les réglages citelibre.mail.*, la cause est dans le tableau « journaux et traces »."
+          summary_en: "{{ $labels.service }} cannot send its mails"
+          description_en: "The residents and the agents receive nothing. Check the mail server and the citelibre.mail.* settings, the cause is in the \"logs and traces\" dashboard."
 
   - name: resources
     rules:

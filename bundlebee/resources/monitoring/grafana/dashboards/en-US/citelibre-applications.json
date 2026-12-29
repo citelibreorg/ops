@@ -134,7 +134,8 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{job=~\"$app\",http_route!~\"/health.*\"}[5m])))",
-          "legendFormat": "{{job}}"
+          "legendFormat": "{{job}}",
+          "exemplar": true
         }
       ],
       "fieldConfig": {

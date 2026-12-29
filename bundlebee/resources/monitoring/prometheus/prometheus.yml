@@ -23,6 +23,28 @@ scrape_configs:
   - job_name: alertmanager
     static_configs:
       - targets: ["citelibre-alertmanager:9093"]
+  # their state and what they receive: they publish thousands of other metrics, some with the names of ours
+  - job_name: alloy
+    static_configs:
+      - targets: ["citelibre-alloy:12345"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: citelibre_.+|otelcol_(receiver_(accepted|refused)|exporter_(sent|send_failed))_.+
+        action: keep
+  - job_name: loki
+    static_configs:
+      - targets: ["citelibre-loki:3100"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: loki_distributor_bytes_received_total
+        action: keep
+  - job_name: tempo
+    static_configs:
+      - targets: ["citelibre-tempo:3200"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: tempo_distributor_bytes_received_total
+        action: keep
   - job_name: kube-state-metrics
     honor_labels: true
     static_configs:

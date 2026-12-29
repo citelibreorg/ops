@@ -176,6 +176,114 @@
       ]
     },
     {
+      "//": "logs: personal data, read by the pods of this namespace only",
+      "name": "citelibre-loki",
+      "descriptors": [
+        {
+          "name": "monitoring/loki/configmap.json"
+        },
+        {
+          "name": "monitoring/loki/persistentvolumeclaim.json"
+        },
+        {
+          "name": "monitoring/loki/service.json"
+        },
+        {
+          "name": "monitoring/loki/networkpolicy.json"
+        },
+        {
+          "name": "monitoring/loki/deployment.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/readyReplicas",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "traces: read by the pods of this namespace only",
+      "name": "citelibre-tempo",
+      "descriptors": [
+        {
+          "name": "monitoring/tempo/configmap.json"
+        },
+        {
+          "name": "monitoring/tempo/persistentvolumeclaim.json"
+        },
+        {
+          "name": "monitoring/tempo/service.json"
+        },
+        {
+          "name": "monitoring/tempo/networkpolicy.json"
+        },
+        {
+          "name": "monitoring/tempo/deployment.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/readyReplicas",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "single entry of the metrics, logs and traces: sorts them, then hands them to Prometheus, Loki and Tempo",
+      "name": "citelibre-alloy",
+      "descriptors": [
+        {
+          "name": "monitoring/alloy/serviceaccount.json"
+        },
+        {
+          "name": "monitoring/alloy/role.json"
+        },
+        {
+          "name": "monitoring/alloy/rolebinding.json"
+        },
+        {
+          "name": "monitoring/alloy/configmap.json"
+        },
+        {
+          "name": "monitoring/alloy/service.json"
+        },
+        {
+          "name": "monitoring/alloy/persistentvolumeclaim.json"
+        },
+        {
+          "name": "monitoring/alloy/deployment.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/readyReplicas",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "citelibre-grafana",
       "descriptors": [
         {
@@ -224,6 +332,15 @@
         },
         {
           "name": "citelibre-prometheus"
+        },
+        {
+          "name": "citelibre-loki"
+        },
+        {
+          "name": "citelibre-tempo"
+        },
+        {
+          "name": "citelibre-alloy"
         },
         {
           "name": "citelibre-grafana"

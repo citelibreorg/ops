@@ -24,6 +24,7 @@
     "citelibre-overview.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-overview.json}}",
     "citelibre-applications.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-applications.json}}",
     "citelibre-keycloak.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-keycloak.json}}",
-    "citelibre-databases.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-databases.json}}"
+    "citelibre-databases.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-databases.json}}",
+    "citelibre-logs.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-logs.json}}"
   }
 }

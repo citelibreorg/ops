@@ -123,7 +123,9 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
 - `citelibre-monitoring` (`manifests/monitoring.json`, `kubernetes/monitoring/`, `resources/monitoring/`) is a root
   alveolus of its own, never a dependency of `citelibre`: namespace `citelibre-monitoring.namespace`, deployed after
   `citelibre` (it puts a Role in its namespace).
-- The applications push their metrics to Prometheus (OTLP): `OTEL_*` of their ConfigMaps, off by default. `OTEL_SDK_DISABLED`
+- The applications push their metrics, logs and traces to Alloy (OTLP/HTTP, port 4318), Keycloak its traces: `OTEL_*` of
+  their ConfigMaps, `KC_TRACING_*` set by the start command of Keycloak (it warns about them when tracing is off), off by
+  default. Alloy hands them to Prometheus, Loki and Tempo. `OTEL_SDK_DISABLED`
   must not be in the `server.env` of the image (`packaging`): that file wins over the environment of the container.
 - Bundlebee replaces every `{{…}}` of a file injected with `bundlebee-json-inline-file`, unknown ones by `null`: a file with
   Go templates or Grafana legends (`alerts.yml`, `*.tmpl`, dashboards) goes through `bundlebee-base64-file`, `prometheus.yml`
@@ -132,8 +134,15 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   `grafana/generate_dashboards.py`, run it, commit the JSON. Alerts: English identifiers, texts of both languages in `alerts.yml`.
 - `alerts.yml`: check it with `promtool check rules`. `elasticsearch_clusterinfo_up` is only refreshed every 5 minutes, do not
   use it in an alert.
+- `alloy/config.alloy`: the tail sampling keeps whole traces in memory, so a single replica. Any new attribute with personal
+  data goes in its `delete_matching_keys`; the events joined to the spans (Keycloak puts the account and the IP address there)
+  only keep the fields of its `keep_matching_keys`. The logs of the applications come twice: OpenTelemetry (trace id, whole messages)
+  and standard output (`source="stdout"`, 48 h, holds the last second before a crash): query with `source=""`.
+- Open Liberty (26.0.0.11) never ends the span of a request that throws an exception: no trace for the pages in error 500.
+  The dashboard reads them in the logs (`SRVE0777E`), do not build an alert or a table on `status_code >= 500` in Tempo.
 - Solr 9.1.1 freezes for good when its metrics are asked for while it loads its core (`getSegmentCount` against `SolrCore.initSearcher`).
   Its `startupProbe` (`database.probes`) keeps the exporter away until the core answers: do not remove it, and always go through the Service.
+- Only open source tools in the monitoring, and their usage reports stay off.
 - The `prometheus-simple`, `grafana-simple` and `loki-simple` alveoli of Bundlebee are development setups (`admin`/`admin`,
   NodePort, `nodes/proxy`, no volume, no alert): not used here.
 

@@ -192,7 +192,7 @@ Without a mail server, no mail is sent and a new resident cannot finish creating
 
 === Monitoring
 
-The `citelibre-monitoring` alveolus is optional and deployed on its own, in its own namespace. Removing it does not touch the applications. It uses about 600 MB of memory.
+The `citelibre-monitoring` alveolus is optional and deployed on its own, in its own namespace. Removing it does not touch the applications. It uses about 1 GB of memory and 15 GB of disk with its default volumes. All its tools are open source (Apache 2.0, and AGPL 3 for Grafana, Loki and Tempo).
 
 [cols="1,3"]
 |===
@@ -201,17 +201,26 @@ The `citelibre-monitoring` alveolus is optional and deployed on its own, in its 
 | Prometheus
 | Collects the metrics and keeps them 15 days (`citelibre-prometheus.retention.time`), in a 5 GiB volume of the default storage class
 
+| Loki
+| Keeps the logs 14 days (`citelibre-loki.retention.time`)
+
+| Tempo
+| Keeps the traces, the path of each page request, 3 days (`citelibre-tempo.retention.time`)
+
+| Alloy
+| Receives the metrics, logs and traces of the applications and the traces of Keycloak, reads the logs of the other pods, removes the noise and the personal data of the traces
+
 | Alertmanager
 | Sends the alerts by mail, with the `citelibre.mail.*` server
 
 | Grafana
-| Four dashboards: overview, applications, Keycloak, databases
+| Five dashboards: overview, applications, logs and traces, Keycloak, databases. A log line opens its trace, and a trace its logs
 
 | Exporters
 | State of the pods, disk and memory of the nodes, public addresses and HTTPS certificate, MariaDB, Elasticsearch, Solr
 |===
 
-Deploy `citelibre` first, with `-Dcitelibre.telemetry.disabled=false` added to your usual command so that the applications send their metrics, then the monitoring:
+Deploy `citelibre` first, with `-Dcitelibre.telemetry.disabled=false` added to your usual command so that the applications send their metrics, logs and traces, then the monitoring:
 
 [source,bash]
 ----
@@ -231,14 +240,17 @@ kubectl -n citelibre-monitoring port-forward svc/citelibre-grafana 3000:3000
 kubectl -n citelibre-monitoring get secret citelibre-grafana-credentials -o jsonpath='{.data.admin-password}' | base64 -d
 ----
 
-* **Rights**: the monitoring reads the pods of the two namespaces and the metrics of the nodes, nothing else. It needs a ClusterRole, which the administrator of the cluster has to accept.
+* **Rights**: the monitoring reads the pods of the two namespaces, the logs of the pods of CiteLibre and the metrics of the nodes, nothing else. It needs a ClusterRole, which the administrator of the cluster has to accept.
+* **Personal data**: the logs may contain some, such as the address and the account of a failed sign-in, or a value typed by a visitor. The traces do not: the parameters of the addresses, the IP addresses, the accounts and the sessions are removed. Give the access to Grafana accordingly, and shorten `citelibre-loki.retention.time` if your rules ask for it.
+* **Loki and Tempo have no password**: a NetworkPolicy keeps them for the pods of the monitoring. It only works when the network plugin of the cluster applies it (Calico, Cilium, k3s…).
+* **Traces**: they show the pages of the applications and the work of Keycloak, not the SQL queries of the applications. A page that ends with an exception (code 500) has no trace: Open Liberty 26.0.0.11 does not send it. Its cause and its messages are in the logs, under the same trace id.
 * **Public address**: it is checked from inside the cluster. When the cluster cannot reach it, as with the default `http://localhost:8088`, set `citelibre-monitoring.public.url`, for instance to `http://ingress-nginx-controller.ingress-nginx`.
 * **Outage of the whole cluster**: the monitoring stops with it and sends nothing. Add a simple check of the site from outside.
 * **Grafana keeps nothing**: its dashboards come from this repository (`bundlebee/resources/monitoring/grafana/generate_dashboards.py`), and what is changed in its pages is lost when it restarts.
-* **Another monitoring tool**: no need to deploy this alveolus. Keycloak publishes its metrics on `:9000/keycloak/metrics`, and the applications send theirs to any OTLP/HTTP address (`citelibre.telemetry.endpoint`).
+* **Another monitoring tool**: no need to deploy this alveolus. Keycloak publishes its metrics on `:9000/keycloak/metrics`, and the applications send their metrics, logs and traces to any OTLP/HTTP address (`citelibre.telemetry.endpoint`, without `/v1/...`). Nothing is removed from the traces then: the parameters of the addresses may hold personal data.
 * Prometheus and Alertmanager have no password: any pod of the cluster can read them.
 
-To remove it, metrics included (then deploy `citelibre` again without `citelibre.telemetry.disabled=false`, otherwise the applications log an error each time they fail to send their metrics):
+To remove it, metrics, logs and traces included (then deploy `citelibre` again without `citelibre.telemetry.disabled=false`, otherwise the applications log an error each time they fail to send their data):
 
 [source,bash]
 ----

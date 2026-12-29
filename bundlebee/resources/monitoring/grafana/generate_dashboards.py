@@ -50,7 +50,22 @@ EN = {
     "yellow est normal avec un seul nœud": "yellow is normal with a single node",
     "Taille des index": "Size of the indexes",
     "Documents indexés": "Indexed documents",
+    "CiteLibre : journaux et traces": "CiteLibre: logs and traces",
+    "Les messages des services et le détail des pages. Peut contenir des données personnelles": "Messages of the services and detail of the pages. May contain personal data",
+    "Erreurs dans les journaux, par minute": "Errors in the logs, per minute",
+    "Journaux et traces": "Logs and traces",
+    "Mails non envoyés, par heure": "Mails not sent, per hour",
+    "Toutes les applications. Vide quand tout va bien": "All the applications. Empty when all is well",
+    "Pages en erreur": "Pages in error",
+    "Cliquer sur l'identifiant ouvre la trace": "Click the identifier to open the trace",
+    "Pages de plus d'une seconde": "Pages over one second",
+    "Messages d'erreur": "Error messages",
+    "Ouvrir une ligne, puis « Tempo », mène à la page, et « Loki » aux autres messages de la même demande": "Open a line, then \"Tempo\" to reach the page, or \"Loki\" for the other messages of the same request",
+    "La cause de chaque page en échec. Ouvrir une ligne, puis « Loki », montre tous les messages de la même demande": "The cause of each failed page. Open a line, then \"Loki\", to see all the messages of the same request",
+    "Tous les messages": "All the messages",
     "En panne": "Down",
+    "Heure": "Time",
+    "Durée": "Duration",
     "Alerte": "Alert",
     "Conteneur": "Container",
     "Serveur": "Server",
@@ -77,6 +92,7 @@ EN = {
     "Certificat bientôt expiré": "Certificate expires soon",
     "Trop d'erreurs": "Too many errors",
     "Réponses lentes": "Slow responses",
+    "Mails non envoyés": "Mails not sent",
     "Disque presque plein": "Disk almost full",
     "Mémoire du serveur presque pleine": "Server memory almost full",
     "Mémoire du service presque pleine": "Service memory almost full",
@@ -92,6 +108,7 @@ ALERTS = {
     "CertificateExpiresSoon": "Certificat bientôt expiré",
     "TooManyErrors": "Trop d'erreurs",
     "SlowResponses": "Réponses lentes",
+    "MailNotSent": "Mails non envoyés",
     "DiskAlmostFull": "Disque presque plein",
     "ServerMemoryAlmostFull": "Mémoire du serveur presque pleine",
     "ServiceMemoryAlmostFull": "Mémoire du service presque pleine",
@@ -99,7 +116,7 @@ ALERTS = {
 }
 
 # keys of the JSON that hold a text shown to the user
-TEXTS = {"title", "description", "legendFormat", "noValue", "text", "alertname", "container", "node", "severity"}
+TEXTS = {"title", "description", "legendFormat", "noValue", "text", "alertname", "container", "node", "severity", "value"}
 
 
 def english(node, key=None):
@@ -116,6 +133,8 @@ def english(node, key=None):
 
 
 DATASOURCE = {"type": "prometheus", "uid": "prometheus"}
+LOKI = {"type": "loki", "uid": "loki"}
+TEMPO = {"type": "tempo", "uid": "tempo"}
 
 
 class Dashboard:
@@ -135,23 +154,30 @@ class Dashboard:
         self.line_height = 0
 
     def add(self, kind, title, width, height, targets, unit=None, desc=None, opts=None, defaults=None, overrides=None,
-            transf=None):
-        """targets: list of (PromQL expression, legend)"""
+            transf=None, source=DATASOURCE):
+        """targets: list of (PromQL, LogQL or TraceQL expression, legend)"""
         if self.x + width > 24:
             self.new_line()
         queries = []
         for index, (expression, legend) in enumerate(targets):
-            query = {"refId": chr(65 + index), "datasource": DATASOURCE, "expr": expression, "legendFormat": legend}
-            if kind in ("stat", "table"):
+            query = {"refId": chr(65 + index), "datasource": source, "expr": expression, "legendFormat": legend}
+            if source is TEMPO:
+                query = {"refId": chr(65 + index), "datasource": source, "queryType": "traceql", "query": expression,
+                         "tableType": "traces", "limit": 50}
+            elif source is LOKI:
+                query["queryType"] = "range"
+            elif kind == "timeseries" and "_bucket" in expression:
+                query["exemplar"] = True  # points that open the trace of a page
+            elif kind in ("stat", "table"):
                 query.update({"instant": True, "range": False})
-            if kind == "table":
+            if kind == "table" and source is DATASOURCE:
                 query["format"] = "table"
             queries.append(query)
         panel = {
             "id": len(self.panels) + 1,
             "type": kind,
             "title": title,
-            "datasource": DATASOURCE,
+            "datasource": source,
             "gridPos": {"x": self.x, "y": self.y, "w": width, "h": height},
             "targets": queries,
             "fieldConfig": {"defaults": {**({"unit": unit} if unit else {}), **(defaults or {})},
@@ -172,11 +198,12 @@ class Dashboard:
                             "gridPos": {"x": 0, "y": self.y, "w": 24, "h": 1}, "panels": []})
         self.y += 1
 
-    def chart(self, title, targets, unit=None, w=12, h=8, desc=None, **defaults):
+    def chart(self, title, targets, unit=None, w=12, h=8, desc=None, source=DATASOURCE, **defaults):
         style = {"lineWidth": 2, "fillOpacity": 8, "showPoints": "never", "spanNulls": 120000}
         options = {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": True},
                    "tooltip": {"mode": "multi", "sort": "desc"}}
-        self.add("timeseries", title, w, h, targets, unit, desc, options, {"custom": style, "min": 0, **defaults})
+        self.add("timeseries", title, w, h, targets, unit, desc, options, {"custom": style, "min": 0, **defaults},
+                 source=source)
 
     def save(self):
         french = {
@@ -222,7 +249,8 @@ board.add("stat","Sites, par leur adresse publique",12,5,[('probe_success{job="s
 board.add("stat","Composants",12,5,[('mysql_up','MariaDB'),
           ('max(elasticsearch_cluster_health_status{color=~"green|yellow"}) or vector(0)','Elasticsearch'),
           ('max(up{job="keycloak"}) or vector(0)','Keycloak'),
-          ('min(solr_ping) or vector(0)','Solr')],
+          ('min(solr_ping) or vector(0)','Solr'),
+          ('min(up{job=~"alloy|loki|tempo"}) or vector(0)','Journaux et traces')],
           opts=TILES,
           defaults={"mappings":UP_OR_DOWN,"thresholds":thresholds((None,"red"),(1,"green"))})
 board.add("table","Alertes en cours",24,6,[('sum by (alertname, service, container, node, severity) (ALERTS{alertstate="firing"})','')],
@@ -300,4 +328,29 @@ board.row("Solr")
 board.chart("Documents indexés",[('sum by (core) (solr_metrics_core_searcher_documents{item="numDocs"})','{{core}}')],"short")
 board.chart("Mémoire Java utilisée",[('sum(solr_metrics_jvm_memory_heap_bytes{item="used"})','utilisée'),
           ('sum(solr_metrics_jvm_memory_heap_bytes{item="max"})','limite')],"bytes")
+board.save()
+
+service = [{"name":"service","label":"Service","type":"query","datasource":LOKI,"query":{"label":"service_name","stream":"","type":1,"refId":"service"},"refresh":2,"sort":1,"multi":True,"includeAll":True,"allValue":".+","current":{"text":["All"],"value":["$__all"]}}]
+# source="" leaves out the second copy of the logs of the applications, see ../alloy/config.alloy
+LOGS = '{service_name=~"$service", source=""}'
+ERRORS = LOGS + ' | detected_level=~"error|critical|fatal"'
+# fields already in the message, for the panels that show lines
+QUIET = " | drop cause, scope_name, thread_name, io_openliberty_message_id"
+# read in the logs: Open Liberty (26.0.0.11) never sends the trace of a page that ends with an exception
+FAILURES = LOGS + ' |= "SRVE0777E" | regexp `^SRVE0777E[^\\n]*\\n\\s*(?P<cause>[^\\n]+)` | line_format "{{.service_name}} : {{or .cause __line__}}"' + QUIET
+LINES = {"showTime":True,"wrapLogMessage":True,"enableLogDetails":True,"sortOrder":"Descending","dedupStrategy":"none"}
+TRACES = [{"id":"organize","options":{"excludeByName":{"traceService":True}}}]
+COLUMNS = [{"matcher":{"id":"byName","options":name},"properties":[{"id":"displayName","value":label},{"id":"custom.width","value":width}]}
+           for name,label,width in (("traceID","Trace",260),("startTime","Heure",180),("traceName","Page",None),("traceDuration","Durée",100))]
+board = Dashboard("citelibre-logs","CiteLibre : journaux et traces","Les messages des services et le détail des pages. Peut contenir des données personnelles",service)
+board.chart("Erreurs dans les journaux, par minute",[('sum by (service_name) (count_over_time('+ERRORS+' [5m])) / 5','{{service_name}}')],"short",w=16,h=7,source=LOKI)
+board.chart("Mails non envoyés, par heure",[('sum by (service_name) (increase(citelibre_mail_errors_total[1h]))','{{service_name}}')],"short",w=8,h=7,
+          desc="Toutes les applications. Vide quand tout va bien",noValue="0")
+board.add("logs","Pages en erreur",24,8,[(FAILURES,'')],
+          desc="La cause de chaque page en échec. Ouvrir une ligne, puis « Loki », montre tous les messages de la même demande",opts=LINES,source=LOKI)
+board.add("table","Pages de plus d'une seconde",24,6,[('{ resource.service.name =~ "$service" && nestedSetParent < 0 && duration > 1s }','')],
+          desc="Cliquer sur l'identifiant ouvre la trace",transf=TRACES,overrides=COLUMNS,source=TEMPO)
+board.add("logs","Messages d'erreur",24,11,[(ERRORS + QUIET,'')],
+          desc="Ouvrir une ligne, puis « Tempo », mène à la page, et « Loki » aux autres messages de la même demande",opts=LINES,source=LOKI)
+board.add("logs","Tous les messages",24,11,[(LOGS + QUIET,'')],opts=LINES,source=LOKI)
 board.save()

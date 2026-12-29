@@ -82,7 +82,7 @@
             "image": "{{citelibre.image.registry:-docker.io}}/keycloak/keycloak:{{citelibre-keycloak.version:-26.8.4-2}}",
             "imagePullPolicy": "IfNotPresent",
             "command": ["sh", "-c"],
-            "args": ["if [ -n \"$CITELIBRE_MAIL_USERNAME\" ]; then export CITELIBRE_MAIL_AUTH=true; else export CITELIBRE_MAIL_AUTH=false; fi; exec /opt/keycloak/bin/kc.sh start --import-realm"],
+            "args": ["if [ -n \"$CITELIBRE_MAIL_USERNAME\" ]; then export CITELIBRE_MAIL_AUTH=true; else export CITELIBRE_MAIL_AUTH=false; fi; if [ \"$CITELIBRE_TELEMETRY_DISABLED\" = false ]; then export KC_TRACING_ENABLED=true KC_TRACING_SERVICE_NAME=citelibre-keycloak KC_TRACING_PROTOCOL=http/protobuf KC_TRACING_ENDPOINT=\"$CITELIBRE_TELEMETRY_ENDPOINT\"; fi; exec /opt/keycloak/bin/kc.sh start --import-realm"],
             "env": [
               {
                 "name": "KC_BOOTSTRAP_ADMIN_PASSWORD",

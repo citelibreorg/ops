@@ -165,6 +165,17 @@
           "legendFormat": "Solr",
           "instant": true,
           "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(up{job=~\"alloy|loki|tempo\"}) or vector(0)",
+          "legendFormat": "Journaux et traces",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -278,6 +289,9 @@
                       },
                       "SlowResponses": {
                         "text": "Réponses lentes"
+                      },
+                      "MailNotSent": {
+                        "text": "Mails non envoyés"
                       },
                       "DiskAlmostFull": {
                         "text": "Disque presque plein"

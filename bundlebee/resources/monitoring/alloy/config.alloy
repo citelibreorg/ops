@@ -1,0 +1,190 @@
+// Placeholders of Bundlebee are replaced in this file.
+logging {
+  level = "warn"
+}
+
+// 1. what the applications and Keycloak push: metrics, logs and traces
+otelcol.receiver.otlp "default" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  output {
+    metrics = [otelcol.processor.memory_limiter.default.input]
+    logs    = [otelcol.processor.memory_limiter.default.input]
+    traces  = [otelcol.processor.memory_limiter.default.input]
+  }
+}
+
+otelcol.processor.memory_limiter "default" {
+  check_interval         = "1s"
+  limit_percentage       = 80
+  spike_limit_percentage = 20
+  output {
+    metrics = [otelcol.processor.transform.default.input]
+    logs    = [otelcol.processor.transform.default.input]
+    traces  = [otelcol.processor.tail_sampling.requests.input]
+  }
+}
+
+// decided on whole traces: only the requests of the visitors and of the agents are kept, not the health probes,
+// the static files nor the internal tasks of Keycloak (most of the traces)
+otelcol.processor.tail_sampling "requests" {
+  decision_wait = "10s" // in memory: keep a single replica
+  num_traces    = 5000
+  policy {
+    name = "requests"
+    type = "ottl_condition"
+    ottl_condition {
+      error_mode = "ignore"
+      span = [
+        `IsRootSpan() and attributes["http.request.method"] != nil and not IsMatch(attributes["url.path"], "^/health|/resources/|\\.(css|js|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf)$")`,
+      ]
+    }
+  }
+  output {
+    traces = [otelcol.processor.transform.default.input]
+  }
+}
+
+// personal data and secrets out: parameters and address of the visitor. Kept: the name of the Lutece page
+otelcol.processor.transform "default" {
+  error_mode = "ignore"
+  metric_statements {
+    context    = "resource"
+    statements = [`delete_matching_keys(attributes, "^(process|os|host\\.arch)")`]
+  }
+  log_statements {
+    context    = "resource"
+    statements = [`delete_matching_keys(attributes, "^(process|os|host\\.arch|service\\.instance|telemetry)")`]
+  }
+  log_statements {
+    context = "log"
+    statements = [
+      `replace_pattern(body, "\\x1b\\[[0-9;]*m", "")`,
+      `merge_maps(attributes, ExtractPatterns(body, "^[0-9-]+ [0-9:]+ +(?P<level>FATAL|ERROR|WARN|INFO|DEBUG|TRACE) "), "upsert") where IsMatch(severity_text, "^System")`,
+      `set(severity_text, attributes["level"]) where attributes["level"] != nil`,
+      `delete_key(attributes, "level")`,
+      `delete_matching_keys(attributes, "^(io\\.openliberty\\.(sequence|type|module|ext\\.app_name)|thread\\.id)$")`,
+    ]
+  }
+  trace_statements {
+    context    = "resource"
+    statements = [`delete_matching_keys(attributes, "^(process|os|host\\.arch|telemetry)")`]
+  }
+  trace_statements {
+    context = "span"
+    statements = [
+      `merge_maps(attributes, ExtractPatterns(attributes["url.query"], "(?:^|&)page=(?P<lutece_page>[A-Za-z0-9_-]+)"), "upsert") where attributes["url.query"] != nil`,
+      `set(name, Concat([name, attributes["lutece_page"]], " page=")) where attributes["lutece_page"] != nil`,
+      `delete_matching_keys(attributes, "^(url\\.query|url\\.full|http\\.url|http\\.target|client\\.address|http\\.client_ip|net\\.sock\\.peer\\.addr|network\\.peer\\.address|enduser\\..*|user_agent\\.original|db\\.(statement|query\\.text|user|connection_string)|kc\\.(token|session|authentication).*)$")`,
+    ]
+  }
+  // Keycloak joins to its traces an event with the user name, the address and the session: only the harmless fields are kept.
+  // The message of an exception may quote what the visitor typed: it stays in the logs, under the same trace id
+  trace_statements {
+    context    = "spanevent"
+    statements = [`keep_matching_keys(attributes, "^(exception\\.type|kc\\.(clientId|realmName|eventError|details\\.(auth_method|grant_type|reason)))$")`]
+  }
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    metrics = [otelcol.exporter.otlphttp.prometheus.input]
+    logs    = [otelcol.exporter.otlphttp.loki.input]
+    traces  = [otelcol.exporter.otlphttp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlphttp "prometheus" {
+  client {
+    endpoint = "http://citelibre-prometheus:9090/api/v1/otlp"
+  }
+}
+
+otelcol.exporter.otlphttp "loki" {
+  client {
+    endpoint = "http://citelibre-loki:3100/otlp"
+  }
+}
+
+otelcol.exporter.otlphttp "tempo" {
+  client {
+    endpoint = "http://citelibre-tempo:4318"
+  }
+}
+
+// 2. the standard output of the pods, through the Kubernetes API: no access to the node
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces {
+    names = ["{{namespace.name}}"]
+  }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    target_label  = "service_name"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+  // the applications also push their logs: this copy is kept apart, for the last second before a crash
+  rule {
+    source_labels = ["service_name"]
+    regex         = "citelibre-(rendezvous|participez|serviceez)"
+    target_label  = "source"
+    replacement   = "stdout"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.pods.receiver]
+}
+
+loki.process "pods" {
+  forward_to = [loki.write.default.receiver]
+  stage.drop {
+    expression = "kube-probe/"
+  }
+  // written by Kubernetes, not by the pod, when the node reaches fs.inotify.max_user_instances: the log is then read again every second
+  stage.drop {
+    expression = "^failed to create fsnotify watcher"
+  }
+  // read by the MailNotSent alert of Prometheus: a mail that does not leave shows in the logs only
+  stage.match {
+    selector = "{source=\"stdout\"} |= \"MailService - Error sending mail\""
+    stage.metrics {
+      metric.counter {
+        name        = "mail_errors_total"
+        description = "Mails that an application could not send"
+        prefix      = "citelibre_"
+        match_all   = true
+        action      = "inc"
+      }
+    }
+  }
+  stage.regex {
+    expression = "traceId=(?P<trace_id>[0-9a-f]{32})"
+  }
+  stage.structured_metadata {
+    values = { trace_id = "" }
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://citelibre-loki:3100/loki/api/v1/push"
+  }
+}
