@@ -5,7 +5,8 @@
 # Expects MYSQL_PWD (root password), INIT_DATABASE_HOST, INIT_DATABASE_NAME, INIT_APP_USER.
 
 echo "[INIT DB] Waiting for $INIT_DATABASE_HOST"
-until mariadb --user=root -h "$INIT_DATABASE_HOST" -e "select 1" > /dev/null 2>&1; do
+# the timeout: a connection opened while the server restarts would wait for minutes
+until mariadb --user=root --connect-timeout=5 -h "$INIT_DATABASE_HOST" -e "select 1" > /dev/null 2>&1; do
   sleep 2
 done
 

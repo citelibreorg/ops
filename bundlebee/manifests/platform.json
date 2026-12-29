@@ -28,7 +28,8 @@
         "database.replicas": "{{citelibre-mariadb.replicas:-{{database.replicas:-1}}}}",
         "database.volumeMount": "/var/lib/mysql",
         "database.port.name": "mariadb-port",
-        "database.args": "\"--explicit-defaults-for-timestamp=ON\""
+        "database.args": "\"--explicit-defaults-for-timestamp=ON\"",
+        "database.resources.limits.memory": "{{citelibre-mariadb.resources.limits.memory:-512Mi}}"
       }
     },
     {
@@ -97,7 +98,7 @@
         "database.args": "\"solr-precreate\",\"citelibre\",\"/opt/solr/server/solr/configsets/citelibre\"",
         "database.extraVolumeMounts": ",{\"name\":\"core-config\",\"subPath\":\"schema.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/schema.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"solrconfig.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/solrconfig.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"stopwords.txt\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/stopwords.txt\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"core.properties\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/core.properties\",\"readOnly\":true}",
         "database.extraVolumes": ",{\"name\":\"core-config\",\"configMap\":{\"name\":\"citelibre-solr-core\"}}",
-        "database.resources.limits.memory": "{{citelibre-solr.resources.limits.memory:-768Mi}}",
+        "database.resources.limits.memory": "{{citelibre-solr.resources.limits.memory:-1Gi}}",
         "database.port.name": "solr-port"
       }
     },
