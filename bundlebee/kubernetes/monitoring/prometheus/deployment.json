@@ -1,0 +1,140 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "citelibre-prometheus",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-prometheus",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "app.kubernetes.io/version": "{{citelibre-prometheus.version:-v3.17.0}}",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "citelibre-prometheus"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "citelibre-prometheus",
+          "deploy.at": "{{bundlebee.deploytime:-unset}}"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "citelibre-prometheus",
+        "automountServiceAccountToken": true,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65534,
+          "runAsGroup": 65534,
+          "fsGroup": 65534,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "dnsConfig": {
+          "options": [
+            {
+              "name": "ndots",
+              "value": "{{citelibre.dns.ndots:-2}}"
+            }
+          ]
+        },
+        "containers": [
+          {
+            "name": "citelibre-prometheus",
+            "image": "{{citelibre.image.registry:-docker.io}}/prom/prometheus:{{citelibre-prometheus.version:-v3.17.0}}",
+            "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--config.file=/etc/prometheus/prometheus.yml",
+              "--storage.tsdb.path=/prometheus",
+              "--storage.tsdb.retention.time={{citelibre-prometheus.retention.time:-15d}}",
+              "--storage.tsdb.retention.size={{citelibre-prometheus.retention.size:-4GB}}",
+              "--web.enable-otlp-receiver",
+              "--web.external-url=http://localhost:9090"
+            ],
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 9090
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "memory": "{{citelibre-prometheus.resources.requests.memory:-256Mi}}",
+                "cpu": "{{citelibre-prometheus.resources.requests.cpu:-100m}}"
+              },
+              "limits": {
+                "memory": "{{citelibre-prometheus.resources.limits.memory:-1Gi}}",
+                "cpu": "{{citelibre-prometheus.resources.limits.cpu:-1}}"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/-/ready",
+                "port": "http"
+              },
+              "periodSeconds": 10
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/-/healthy",
+                "port": "http"
+              },
+              "periodSeconds": 30,
+              "failureThreshold": 10
+            },
+            "volumeMounts": [
+              {
+                "name": "config",
+                "mountPath": "/etc/prometheus",
+                "readOnly": true
+              },
+              {
+                "name": "data",
+                "mountPath": "/prometheus"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "config",
+            "configMap": {
+              "name": "citelibre-prometheus"
+            }
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "citelibre-prometheus-claim"
+            }
+          }
+        ]
+      }
+    },
+    "strategy": {
+      "type": "Recreate"
+    }
+  }
+}

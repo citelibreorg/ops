@@ -50,6 +50,15 @@
     "MYLUTECE_URL_DOLOGOUT": "{{citelibre.public.url}}/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/logout?client_id=moncompte&post_logout_redirect_uri={{citelibre.public.url}}/citelibre-rendezvous/",
     "MYLUTECE_OAUTH2_DATACLIENT_AUTHDATA_DATASERVERURI": "http://citelibre-keycloak:8080/keycloak/realms/citelibre_frontoffice/protocol/openid-connect/userinfo",
 
+    "OTEL_SDK_DISABLED": "{{citelibre.telemetry.disabled:-true}}",
+    "OTEL_SERVICE_NAME": "citelibre-rendezvous",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "none",
+    "OTEL_LOGS_EXPORTER": "none",
+    "OTEL_EXPORTER_OTLP_METRICS_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "{{citelibre.telemetry.endpoint:-http://citelibre-prometheus.citelibre-monitoring:9090/api/v1/otlp/v1/metrics}}",
+    "OTEL_METRIC_EXPORT_INTERVAL": "30000",
+
     "MAIL_SERVER": "{{citelibre.mail.server}}",
     "MAIL_SERVER_PORT": "{{citelibre.mail.port}}",
     "MAIL_USERNAME": "{{citelibre.mail.username:-}}",

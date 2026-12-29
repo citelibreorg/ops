@@ -1,0 +1,29 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "citelibre-grafana",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-grafana",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "data": {
+    "datasources.yml": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/datasources.yml}}",
+    "dashboards.yml": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards.yml}}"
+  },
+  "binaryData": {
+    "citelibre-overview.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-overview.json}}",
+    "citelibre-applications.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-applications.json}}",
+    "citelibre-keycloak.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-keycloak.json}}",
+    "citelibre-databases.json": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/grafana/dashboards/{{citelibre-monitoring.language:-fr-FR}}/citelibre-databases.json}}"
+  }
+}

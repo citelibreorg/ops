@@ -1,0 +1,32 @@
+# Placeholders of Bundlebee are replaced in this file. The texts of the mails are in <language>.tmpl.
+global:
+  smtp_smarthost: "{{citelibre.mail.server}}:{{citelibre.mail.port}}"
+  smtp_from: "{{citelibre.mail.from}}"
+  smtp_require_tls: {{citelibre.mail.starttls}}
+  smtp_auth_username: "{{citelibre.mail.username:-}}"
+  smtp_auth_password: "{{citelibre.mail.password:-}}"
+
+templates:
+  - /etc/alertmanager/citelibre.tmpl
+
+route:
+  receiver: mail
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 24h
+  routes:
+    - matchers: ['severity="critical"']
+      repeat_interval: 4h
+
+# a stopped service explains the other alerts about it: one mail is enough
+inhibit_rules:
+  - source_matchers: ['alertname="ServiceDown"']
+    target_matchers: ['alertname=~"SiteUnreachable|ComponentNotAnswering|TooManyErrors|SlowResponses"']
+    equal: [service]
+
+receivers:
+  - name: mail
+    email_configs:
+      - to: "{{citelibre-monitoring.alert.to}}"
+        send_resolved: true

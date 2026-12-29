@@ -1,0 +1,25 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "citelibre-prometheus",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-prometheus",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "data": {
+    "prometheus.yml": "{{bundlebee-json-inline-file:{{project.basedir}}/bundlebee/resources/monitoring/prometheus/prometheus.yml}}"
+  },
+  "binaryData": {
+    "alerts.yml": "{{bundlebee-base64-file:{{project.basedir}}/bundlebee/resources/monitoring/prometheus/alerts.yml}}"
+  }
+}

@@ -21,6 +21,9 @@
     },
     {
       "path": "manifests/applications.json"
+    },
+    {
+      "path": "manifests/monitoring.json"
     }
   ],
   "alveoli": [

@@ -1,0 +1,138 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "citelibre-solr-exporter",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-solr-exporter",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "app.kubernetes.io/version": "{{citelibre-solr.version:-9.1.1}}",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "citelibre-solr-exporter"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "citelibre-solr-exporter",
+          "deploy.at": "{{bundlebee.deploytime:-unset}}"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "citelibre-monitoring",
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 8983,
+          "runAsGroup": 8983,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "dnsConfig": {
+          "options": [
+            {
+              "name": "ndots",
+              "value": "{{citelibre.dns.ndots:-2}}"
+            }
+          ]
+        },
+        "containers": [
+          {
+            "name": "citelibre-solr-exporter",
+            "image": "{{citelibre.image.registry:-docker.io}}/solr:{{citelibre-solr.version:-9.1.1}}",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "/opt/solr/prometheus-exporter/bin/solr-exporter"
+            ],
+            "args": [
+              "-p",
+              "9854",
+              "-b",
+              "http://citelibre-solr.{{namespace.name}}:8983/solr",
+              "-f",
+              "/opt/solr/prometheus-exporter/conf/solr-exporter-config.xml",
+              "-s",
+              "60",
+              "-n",
+              "1"
+            ],
+            "env": [
+              {
+                "name": "JAVA_HEAP",
+                "value": "64m"
+              }
+            ],
+            "ports": [
+              {
+                "name": "metrics",
+                "containerPort": 9854
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "memory": "{{citelibre-solr-exporter.resources.requests.memory:-128Mi}}",
+                "cpu": "{{citelibre-solr-exporter.resources.requests.cpu:-20m}}"
+              },
+              "limits": {
+                "memory": "{{citelibre-solr-exporter.resources.limits.memory:-384Mi}}",
+                "cpu": "{{citelibre-solr-exporter.resources.limits.cpu:-500m}}"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "metrics"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 5
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "metrics"
+              },
+              "periodSeconds": 30,
+              "timeoutSeconds": 5,
+              "failureThreshold": 10
+            },
+            "volumeMounts": [
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "tmp",
+            "emptyDir": {}
+          }
+        ]
+      }
+    }
+  }
+}

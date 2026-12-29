@@ -118,6 +118,23 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   ignored in `manifest.json`, Keycloak and Lutece read these values from the environment): pods use the `citelibre` ServiceAccount (no token automount) and set
   `dnsConfig`; containers declare resources.
 
+## Monitoring
+
+- `citelibre-monitoring` (`manifests/monitoring.json`, `kubernetes/monitoring/`, `resources/monitoring/`) is a root
+  alveolus of its own, never a dependency of `citelibre`: namespace `citelibre-monitoring.namespace`, deployed after
+  `citelibre` (it puts a Role in its namespace).
+- The applications push their metrics to Prometheus (OTLP): `OTEL_*` of their ConfigMaps, off by default. `OTEL_SDK_DISABLED`
+  must not be in the `server.env` of the image (`packaging`): that file wins over the environment of the container.
+- Bundlebee replaces every `{{…}}` of a file injected with `bundlebee-json-inline-file`, unknown ones by `null`: a file with
+  Go templates or Grafana legends (`alerts.yml`, `*.tmpl`, dashboards) goes through `bundlebee-base64-file`, `prometheus.yml`
+  and `alertmanager.yml` do not and may use placeholders.
+- Two languages (`fr-FR`, `en-US`), folder and file names of `resources/monitoring/`. The dashboards are generated: change
+  `grafana/generate_dashboards.py`, run it, commit the JSON. Alerts: English identifiers, texts of both languages in `alerts.yml`.
+- `alerts.yml`: check it with `promtool check rules`. `elasticsearch_clusterinfo_up` is only refreshed every 5 minutes, do not
+  use it in an alert.
+- The `prometheus-simple`, `grafana-simple` and `loki-simple` alveoli of Bundlebee are development setups (`admin`/`admin`,
+  NodePort, `nodes/proxy`, no volume, no alert): not used here.
+
 ## Placeholder documentation
 
 - The plugin skips `pom` packaging by default, which would silently skip every goal

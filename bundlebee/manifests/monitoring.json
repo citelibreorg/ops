@@ -1,0 +1,234 @@
+{
+  "$schema": "https://raw.githubusercontent.com/yupiik/bundlebee/gh-pages/generated/jsonschema/manifest.descriptor.json",
+  "interpolateAlveoli": true,
+  "alveoli": [
+    {
+      "name": "citelibre-monitoring-namespace",
+      "descriptors": [
+        {
+          "name": "monitoring/namespace.json"
+        }
+      ]
+    },
+    {
+      "//": "read only: the pods of the two namespaces, and the metrics of the nodes",
+      "name": "citelibre-monitoring-rights",
+      "descriptors": [
+        {
+          "name": "monitoring/serviceaccount.json"
+        },
+        {
+          "name": "monitoring/prometheus/serviceaccount.json"
+        },
+        {
+          "name": "monitoring/kube-state-metrics/serviceaccount.json"
+        },
+        {
+          "name": "monitoring/rbac/role-monitored.json"
+        },
+        {
+          "name": "monitoring/rbac/rolebinding-monitored.json"
+        },
+        {
+          "name": "monitoring/rbac/role-monitoring.json"
+        },
+        {
+          "name": "monitoring/rbac/rolebinding-monitoring.json"
+        },
+        {
+          "name": "monitoring/rbac/clusterrole.json"
+        },
+        {
+          "name": "monitoring/rbac/clusterrolebinding.json"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-grafana-credentials-config",
+      "descriptors": [
+        {
+          "name": "monitoring/credentials/serviceaccount.json"
+        },
+        {
+          "name": "monitoring/credentials/role.json"
+        },
+        {
+          "name": "monitoring/credentials/rolebinding.json"
+        },
+        {
+          "name": "monitoring/credentials/configmap.json"
+        }
+      ]
+    },
+    {
+      "//": "generates the password of Grafana, only when it is missing",
+      "name": "citelibre-grafana-credentials",
+      "descriptors": [
+        {
+          "name": "monitoring/credentials/job.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/succeeded",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "citelibre-grafana-credentials-config"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-monitoring-exporters",
+      "descriptors": [
+        {
+          "name": "monitoring/kube-state-metrics/service.json"
+        },
+        {
+          "name": "monitoring/kube-state-metrics/deployment.json"
+        },
+        {
+          "name": "monitoring/node-exporter/daemonset.json"
+        },
+        {
+          "name": "monitoring/blackbox-exporter/configmap.json"
+        },
+        {
+          "name": "monitoring/blackbox-exporter/service.json"
+        },
+        {
+          "name": "monitoring/blackbox-exporter/deployment.json"
+        },
+        {
+          "name": "monitoring/mariadb-exporter/secret.json"
+        },
+        {
+          "name": "monitoring/mariadb-exporter/service.json"
+        },
+        {
+          "name": "monitoring/mariadb-exporter/deployment.json"
+        },
+        {
+          "name": "monitoring/elasticsearch-exporter/service.json"
+        },
+        {
+          "name": "monitoring/elasticsearch-exporter/deployment.json"
+        },
+        {
+          "name": "monitoring/solr-exporter/service.json"
+        },
+        {
+          "name": "monitoring/solr-exporter/deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-alertmanager",
+      "descriptors": [
+        {
+          "name": "monitoring/alertmanager/secret.json"
+        },
+        {
+          "name": "monitoring/alertmanager/service.json"
+        },
+        {
+          "name": "monitoring/alertmanager/deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "citelibre-prometheus",
+      "descriptors": [
+        {
+          "name": "monitoring/prometheus/configmap.json"
+        },
+        {
+          "name": "monitoring/prometheus/persistentvolumeclaim.json"
+        },
+        {
+          "name": "monitoring/prometheus/service.json"
+        },
+        {
+          "name": "monitoring/prometheus/deployment.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/readyReplicas",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "citelibre-grafana",
+      "descriptors": [
+        {
+          "name": "monitoring/grafana/configmap.json"
+        },
+        {
+          "name": "monitoring/grafana/service.json"
+        },
+        {
+          "name": "monitoring/grafana/deployment.json",
+          "await": true,
+          "awaitConditions": [
+            {
+              "command": "apply",
+              "conditions": [
+                {
+                  "type": "JSON_POINTER",
+                  "pointer": "/status/readyReplicas",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "on its own: mvn -e bundlebee:apply@k8s -Ddeployment.alveolus=citelibre-monitoring",
+      "name": "citelibre-monitoring",
+      "chainDependencies": true,
+      "dependencies": [
+        {
+          "name": "citelibre-monitoring-namespace"
+        },
+        {
+          "name": "citelibre-monitoring-rights"
+        },
+        {
+          "name": "citelibre-grafana-credentials"
+        },
+        {
+          "name": "citelibre-monitoring-exporters"
+        },
+        {
+          "name": "citelibre-alertmanager"
+        },
+        {
+          "name": "citelibre-prometheus"
+        },
+        {
+          "name": "citelibre-grafana"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{{ define "email.default.subject" }}[CiteLibre] {{ if eq .Status "firing" }}Alert{{ else }}Resolved{{ end }}: {{ with index .Alerts 0 }}{{ .Annotations.summary_en }}{{ end }}{{ if gt (len .Alerts) 1 }} (and {{ len (slice .Alerts 1) }} more){{ end }}{{ end }}
+
+{{ define "email.default.html" }}<!DOCTYPE html>
+<html lang="en"><body style="font-family:sans-serif;color:#222;max-width:640px">
+{{ if .Alerts.Firing }}<h2 style="color:#b3261e">In progress</h2>
+{{ range .Alerts.Firing }}<p><strong>{{ .Annotations.summary_en }}</strong><br>{{ .Annotations.description_en }}<br><small>Since {{ .StartsAt.Local.Format "2 January 2006, 15:04 MST" }}. Severity: {{ if eq .Labels.severity "critical" }}critical{{ else }}to watch{{ end }}.</small></p>
+{{ end }}{{ end }}{{ if .Alerts.Resolved }}<h2 style="color:#1b6e3c">Resolved</h2>
+{{ range .Alerts.Resolved }}<p><strong>{{ .Annotations.summary_en }}</strong><br><small>Ended on {{ .EndsAt.Local.Format "2 January 2006, 15:04 MST" }}.</small></p>
+{{ end }}{{ end }}<p><small>Sent by the monitoring of CiteLibre.</small></p>
+</body></html>{{ end }}

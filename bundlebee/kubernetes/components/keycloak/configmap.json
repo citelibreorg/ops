@@ -28,6 +28,8 @@
     "KC_PROXY_HEADERS": "xforwarded",
     "KC_HEALTH_ENABLED": "true",
     "KC_METRICS_ENABLED": "true",
+    "KC_EVENT_METRICS_USER_ENABLED": "true",
+    "KC_EVENT_METRICS_USER_EVENTS": "login",
     "KC_BOOTSTRAP_ADMIN_USERNAME": "admin",
     "CITELIBRE_MAIL_SERVER": "{{citelibre.mail.server}}",
     "CITELIBRE_MAIL_PORT": "{{citelibre.mail.port}}",

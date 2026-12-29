@@ -1,0 +1,109 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "citelibre-kube-state-metrics",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-kube-state-metrics",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "app.kubernetes.io/version": "{{citelibre-kube-state-metrics.version:-v2.21.0}}",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "citelibre-kube-state-metrics"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "citelibre-kube-state-metrics",
+          "deploy.at": "{{bundlebee.deploytime:-unset}}"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "citelibre-kube-state-metrics",
+        "automountServiceAccountToken": true,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65534,
+          "runAsGroup": 65534,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "dnsConfig": {
+          "options": [
+            {
+              "name": "ndots",
+              "value": "{{citelibre.dns.ndots:-2}}"
+            }
+          ]
+        },
+        "containers": [
+          {
+            "name": "citelibre-kube-state-metrics",
+            "image": "{{citelibre-monitoring.kube-state-metrics.registry:-registry.k8s.io}}/kube-state-metrics/kube-state-metrics:{{citelibre-kube-state-metrics.version:-v2.21.0}}",
+            "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--resources=pods,deployments,statefulsets,daemonsets",
+              "--namespaces={{namespace.name}},{{citelibre-monitoring.namespace:-citelibre-monitoring}}"
+            ],
+            "ports": [
+              {
+                "name": "metrics",
+                "containerPort": 8080
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "memory": "{{citelibre-kube-state-metrics.resources.requests.memory:-32Mi}}",
+                "cpu": "{{citelibre-kube-state-metrics.resources.requests.cpu:-20m}}"
+              },
+              "limits": {
+                "memory": "{{citelibre-kube-state-metrics.resources.limits.memory:-128Mi}}",
+                "cpu": "{{citelibre-kube-state-metrics.resources.limits.cpu:-200m}}"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "metrics"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 5
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "metrics"
+              },
+              "periodSeconds": 30,
+              "timeoutSeconds": 5,
+              "failureThreshold": 10
+            }
+          }
+        ]
+      }
+    }
+  }
+}

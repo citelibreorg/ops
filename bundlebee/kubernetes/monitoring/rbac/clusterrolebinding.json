@@ -1,0 +1,25 @@
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "ClusterRoleBinding",
+  "metadata": {
+    "name": "citelibre-monitoring-nodes",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-monitoring-nodes",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee"
+    }
+  },
+  "roleRef": {
+    "apiGroup": "rbac.authorization.k8s.io",
+    "kind": "ClusterRole",
+    "name": "citelibre-monitoring-nodes"
+  },
+  "subjects": [
+    {
+      "kind": "ServiceAccount",
+      "name": "citelibre-prometheus",
+      "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}"
+    }
+  ]
+}

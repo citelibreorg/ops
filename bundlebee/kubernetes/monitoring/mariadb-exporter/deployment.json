@@ -1,0 +1,121 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "citelibre-mariadb-exporter",
+    "namespace": "{{citelibre-monitoring.namespace:-citelibre-monitoring}}",
+    "labels": {
+      "app.kubernetes.io/name": "citelibre-mariadb-exporter",
+      "app.kubernetes.io/part-of": "{{project.name}}",
+      "app.kubernetes.io/component": "monitoring",
+      "app.kubernetes.io/managed-by": "bundlebee",
+      "app.kubernetes.io/version": "{{citelibre-mariadb-exporter.version:-v0.21.0}}",
+      "deploy.by": "{{user.name:-unknown}}",
+      "deploy.at": "{{bundlebee.deploytime:-unset}}"
+    },
+    "annotations": {
+      "io.yupiik.bundlebee/putOnUpdate": "true"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "citelibre-mariadb-exporter"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "citelibre-mariadb-exporter",
+          "deploy.at": "{{bundlebee.deploytime:-unset}}"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "citelibre-monitoring",
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65534,
+          "runAsGroup": 65534,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "dnsConfig": {
+          "options": [
+            {
+              "name": "ndots",
+              "value": "{{citelibre.dns.ndots:-2}}"
+            }
+          ]
+        },
+        "containers": [
+          {
+            "name": "citelibre-mariadb-exporter",
+            "image": "{{citelibre.image.registry:-docker.io}}/prom/mysqld-exporter:{{citelibre-mariadb-exporter.version:-v0.21.0}}",
+            "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--mysqld.address=citelibre-mariadb.{{namespace.name}}:3306",
+              "--mysqld.username={{citelibre-mariadb.user:-citelibre}}",
+              "--no-collect.slave_status"
+            ],
+            "env": [
+              {
+                "name": "MYSQLD_EXPORTER_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "citelibre-mariadb-exporter",
+                    "key": "password"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "name": "metrics",
+                "containerPort": 9104
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "memory": "{{citelibre-mariadb-exporter.resources.requests.memory:-24Mi}}",
+                "cpu": "{{citelibre-mariadb-exporter.resources.requests.cpu:-20m}}"
+              },
+              "limits": {
+                "memory": "{{citelibre-mariadb-exporter.resources.limits.memory:-64Mi}}",
+                "cpu": "{{citelibre-mariadb-exporter.resources.limits.cpu:-200m}}"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/",
+                "port": "metrics"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 5
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/",
+                "port": "metrics"
+              },
+              "periodSeconds": 30,
+              "timeoutSeconds": 5,
+              "failureThreshold": 10
+            }
+          }
+        ]
+      }
+    }
+  }
+}

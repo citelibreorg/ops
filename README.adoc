@@ -190,6 +190,61 @@ Without a mail server, no mail is sent and a new resident cannot finish creating
 * **Residents** create their account themselves: _Enregistrement_ link of the sign-in page, link received by mail to check the address, then choice of a password (12 characters at least). They can ask for a new password from the same page.
 * **Agents** are created by an administrator, in the `citelibre_backoffice` realm of the Keycloak administration (_Users_, _Add user_, with the email address as username), then invited by mail to choose a password (_Credentials_, _Credential Reset_, _Update Password_, _Send Email_). At the first sign-in, the account is created in the back office without any right: give the rights and the roles there (_Gestion des utilisateurs_), in each application.
 
+=== Monitoring
+
+The `citelibre-monitoring` alveolus is optional and deployed on its own, in its own namespace. Removing it does not touch the applications. It uses about 600 MB of memory.
+
+[cols="1,3"]
+|===
+| Component | Use
+
+| Prometheus
+| Collects the metrics and keeps them 15 days (`citelibre-prometheus.retention.time`), in a 5 GiB volume of the default storage class
+
+| Alertmanager
+| Sends the alerts by mail, with the `citelibre.mail.*` server
+
+| Grafana
+| Four dashboards: overview, applications, Keycloak, databases
+
+| Exporters
+| State of the pods, disk and memory of the nodes, public addresses and HTTPS certificate, MariaDB, Elasticsearch, Solr
+|===
+
+Deploy `citelibre` first, with `-Dcitelibre.telemetry.disabled=false` added to your usual command so that the applications send their metrics, then the monitoring:
+
+[source,bash]
+----
+mvn -e bundlebee:apply@k8s -Ddeployment.alveolus=citelibre-monitoring \
+  -Dcitelibre.public.url=https://citelibre.example.org \
+  -Dcitelibre-monitoring.alert.to=it@example.org \
+  -Dcitelibre.mail.server=smtp.example.org -Dcitelibre.mail.port=587 -Dcitelibre.mail.starttls=true -Dcitelibre.mail.from=no-reply@example.org
+----
+
+Give it the same `citelibre.mail.*`, `citelibre.public.url` and `citelibre-mariadb.password` values as the applications. `-Dcitelibre-monitoring.language=en-US` puts the dashboards, the alerts and the mails in English (French by default).
+
+Grafana is not published by the ingress. Open it from your machine, on http://localhost:3000 with the account `admin`:
+
+[source,bash]
+----
+kubectl -n citelibre-monitoring port-forward svc/citelibre-grafana 3000:3000
+kubectl -n citelibre-monitoring get secret citelibre-grafana-credentials -o jsonpath='{.data.admin-password}' | base64 -d
+----
+
+* **Rights**: the monitoring reads the pods of the two namespaces and the metrics of the nodes, nothing else. It needs a ClusterRole, which the administrator of the cluster has to accept.
+* **Public address**: it is checked from inside the cluster. When the cluster cannot reach it, as with the default `http://localhost:8088`, set `citelibre-monitoring.public.url`, for instance to `http://ingress-nginx-controller.ingress-nginx`.
+* **Outage of the whole cluster**: the monitoring stops with it and sends nothing. Add a simple check of the site from outside.
+* **Grafana keeps nothing**: its dashboards come from this repository (`bundlebee/resources/monitoring/grafana/generate_dashboards.py`), and what is changed in its pages is lost when it restarts.
+* **Another monitoring tool**: no need to deploy this alveolus. Keycloak publishes its metrics on `:9000/keycloak/metrics`, and the applications send theirs to any OTLP/HTTP address (`citelibre.telemetry.endpoint`).
+* Prometheus and Alertmanager have no password: any pod of the cluster can read them.
+
+To remove it, metrics included (then deploy `citelibre` again without `citelibre.telemetry.disabled=false`, otherwise the applications log an error each time they fail to send their metrics):
+
+[source,bash]
+----
+mvn -e bundlebee:delete@k8s -Ddeployment.alveolus=citelibre-monitoring
+----
+
 == 📖 Documentation
 
 Comprehensive documentation is available at:

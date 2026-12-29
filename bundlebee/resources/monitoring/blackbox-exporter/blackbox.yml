@@ -1,0 +1,9 @@
+modules:
+  # an application may answer with a redirect to the sign-in check: it is up. The redirect is not followed
+  page:
+    prober: http
+    timeout: 15s
+    http:
+      preferred_ip_protocol: ip4
+      follow_redirects: false
+      valid_status_codes: [200, 302, 303]

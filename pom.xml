@@ -95,6 +95,8 @@
         <citelibre.mail.from>no-reply@citelibre.org</citelibre.mail.from>
         <citelibre.mail.starttls>false</citelibre.mail.starttls>
         <citelibre.public.url>http://localhost:8088</citelibre.public.url>
+        <!-- monitoring (alveolus citelibre-monitoring): who receives the alerts, to set for a real site -->
+        <citelibre-monitoring.alert.to>monitoring@example.org</citelibre-monitoring.alert.to>
     </properties>
 
     <build>

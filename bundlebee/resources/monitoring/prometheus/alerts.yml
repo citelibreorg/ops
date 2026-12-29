@@ -1,0 +1,128 @@
+# Alerts sent by mail. Few on purpose: each one asks for an action.
+# The mail template of the chosen language (../alertmanager/<language>.tmpl) uses summary / description (French) or
+# summary_en / description_en. For a new alert, add its readable name to ../grafana/generate_dashboards.py.
+# Injected as is (base64): the Go templates of Prometheus are allowed here, the placeholders of Bundlebee are not.
+groups:
+  - name: services
+    rules:
+      - alert: ServiceDown
+        expr: |
+          label_replace(kube_deployment_status_replicas_available == 0 and on(namespace, deployment) kube_deployment_spec_replicas > 0, "service", "$1", "deployment", "(.+)")
+          or
+          label_replace(kube_statefulset_status_replicas_ready == 0 and on(namespace, statefulset) kube_statefulset_replicas > 0, "service", "$1", "statefulset", "(.+)")
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} est arrêté"
+          description: "Aucune instance ne fonctionne depuis 5 minutes. Voir l'état avec : kubectl -n {{ $labels.namespace }} get pods"
+          summary_en: "{{ $labels.service }} is stopped"
+          description_en: "No instance has been running for 5 minutes. See its state with: kubectl -n {{ $labels.namespace }} get pods"
+      - alert: RestartLoop
+        expr: increase(kube_pod_container_status_restarts_total[30m]) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.container }} redémarre en boucle"
+          description: "{{ $value | printf \"%.0f\" }} redémarrages en 30 minutes. Voir la cause avec : kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} --previous"
+          summary_en: "{{ $labels.container }} restarts in a loop"
+          description_en: "{{ $value | printf \"%.0f\" }} restarts in 30 minutes. See the cause with: kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} --previous"
+      - alert: ComponentNotAnswering
+        expr: |
+          mysql_up == 0
+          or (up{job="elasticsearch"} unless on (service) elasticsearch_cluster_health_status{color="green"})
+          or elasticsearch_cluster_health_status{color="red"} == 1
+          or (up{job="solr"} unless on (service) solr_ping == 1)
+          or up{job=~"mariadb|elasticsearch|solr|keycloak"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} ne répond pas"
+          description: "Le composant ne répond plus au monitoring depuis 5 minutes."
+          summary_en: "{{ $labels.service }} does not answer"
+          description_en: "The component has not been answering the monitoring for 5 minutes."
+
+  - name: site
+    rules:
+      - alert: SiteUnreachable
+        expr: probe_success{job="site"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} est injoignable"
+          description: "L'adresse {{ $labels.instance }} ne répond pas depuis 5 minutes."
+          summary_en: "{{ $labels.service }} is unreachable"
+          description_en: "The address {{ $labels.instance }} has not been answering for 5 minutes."
+      - alert: CertificateExpiresSoon
+        expr: (min(probe_ssl_earliest_cert_expiry{job="site"}) - time()) / 86400 < 14
+        for: 1h
+        labels: { severity: critical }
+        annotations:
+          summary: "Le certificat HTTPS expire dans moins de 14 jours"
+          description: "Il reste {{ $value | printf \"%.0f\" }} jours. Après cette date, les navigateurs refuseront d'ouvrir le site."
+          summary_en: "The HTTPS certificate expires in less than 14 days"
+          description_en: "{{ $value | printf \"%.0f\" }} days left. After this date, the browsers will refuse to open the site."
+      - alert: TooManyErrors
+        expr: |
+          label_replace(
+            sum by (job) (increase(http_server_request_duration_seconds_count{http_response_status_code=~"5..", http_route!~"/health.*"}[10m]))
+            / sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~"/health.*"}[10m])) > 0.05
+            and sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~"/health.*"}[10m])) > 20,
+            "service", "$1", "job", "(.+)")
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} renvoie trop d'erreurs"
+          description: "{{ $value | humanizePercentage }} des pages sont en erreur depuis 10 minutes. Voir le journal avec : kubectl -n citelibre logs deployment/{{ $labels.service }}"
+          summary_en: "{{ $labels.service }} returns too many errors"
+          description_en: "{{ $value | humanizePercentage }} of the pages have been in error for 10 minutes. See the log with: kubectl -n citelibre logs deployment/{{ $labels.service }}"
+      - alert: SlowResponses
+        expr: |
+          label_replace(
+            histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{http_route!~"/health.*"}[10m]))) > 5
+            and sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~"/health.*"}[10m])) > 20,
+            "service", "$1", "job", "(.+)")
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} est lent"
+          description: "Une page sur vingt met plus de {{ $value | printf \"%.0f\" }} secondes à répondre."
+          summary_en: "{{ $labels.service }} is slow"
+          description_en: "One page out of twenty takes more than {{ $value | printf \"%.0f\" }} seconds to answer."
+
+  - name: resources
+    rules:
+      - alert: DiskAlmostFull
+        expr: min by (node, device) (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes) < 0.15
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Le disque du serveur {{ $labels.node }} est presque plein"
+          description: "Il reste {{ $value | humanizePercentage }} d'espace libre sur {{ $labels.device }}. Un disque plein arrête les bases de données."
+          summary_en: "The disk of the server {{ $labels.node }} is almost full"
+          description_en: "{{ $value | humanizePercentage }} of free space left on {{ $labels.device }}. A full disk stops the databases."
+      - alert: ServerMemoryAlmostFull
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "La mémoire du serveur {{ $labels.node }} est presque pleine"
+          description: "Il reste {{ $value | humanizePercentage }} de mémoire disponible."
+          summary_en: "The memory of the server {{ $labels.node }} is almost full"
+          description_en: "{{ $value | humanizePercentage }} of memory left."
+      - alert: ServiceMemoryAlmostFull
+        expr: max by (namespace, pod, container) (container_memory_working_set_bytes) / (max by (namespace, pod, container) (container_spec_memory_limit_bytes) > 0) > 0.90
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.container }} utilise presque toute sa mémoire"
+          description: "{{ $value | humanizePercentage }} de sa limite. Au-delà, Kubernetes l'arrête et le relance."
+          summary_en: "{{ $labels.container }} uses almost all its memory"
+          description_en: "{{ $value | humanizePercentage }} of its limit. Beyond it, Kubernetes stops it and starts it again."
+      - alert: DatabaseConnectionsAlmostExhausted
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.85
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "La base de données approche de sa limite de connexions"
+          description: "{{ $value | humanizePercentage }} des connexions sont utilisées. À 100 %, les applications ne répondent plus."
+          summary_en: "The database is close to its limit of connections"
+          description_en: "{{ $value | humanizePercentage }} of the connections are in use. At 100%, the applications stop answering."
