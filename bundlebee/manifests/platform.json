@@ -98,6 +98,8 @@
         "database.args": "\"solr-precreate\",\"citelibre\",\"/opt/solr/server/solr/configsets/citelibre\"",
         "database.extraVolumeMounts": ",{\"name\":\"core-config\",\"subPath\":\"schema.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/schema.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"solrconfig.xml\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/conf/solrconfig.xml\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"stopwords.txt\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/stopwords.txt\",\"readOnly\":true},{\"name\":\"core-config\",\"subPath\":\"core.properties\",\"mountPath\":\"/opt/solr/server/solr/configsets/citelibre/core.properties\",\"readOnly\":true}",
         "database.extraVolumes": ",{\"name\":\"core-config\",\"configMap\":{\"name\":\"citelibre-solr-core\"}}",
+        "///": "no request before the core is loaded: asking for its metrics meanwhile (monitoring) freezes Solr 9.1.1 for good. Restarted after 5 minutes",
+        "database.probes": "\"startupProbe\":{\"httpGet\":{\"path\":\"/solr/citelibre/admin/ping\",\"port\":\"solr-port\"},\"periodSeconds\":5,\"timeoutSeconds\":5,\"failureThreshold\":60},",
         "database.resources.limits.memory": "{{citelibre-solr.resources.limits.memory:-1Gi}}",
         "database.port.name": "solr-port"
       }

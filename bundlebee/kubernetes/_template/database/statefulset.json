@@ -94,7 +94,7 @@
                 "name": "pv-data",
                 "mountPath": "{{database.volumeMount:-/var/lib/mysql}}"
               }{{database.extraVolumeMounts:-}}
-            ],
+            ],{{database.probes:-}}
             "resources": {
               "requests": {
                 "memory": "{{{{database.name}}.resources.requests.memory:-{{database.resources.requests.memory:-128Mi}}}}",

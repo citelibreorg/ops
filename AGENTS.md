@@ -132,6 +132,8 @@ CiteLibre is split into three sibling repositories (usually cloned side by side)
   `grafana/generate_dashboards.py`, run it, commit the JSON. Alerts: English identifiers, texts of both languages in `alerts.yml`.
 - `alerts.yml`: check it with `promtool check rules`. `elasticsearch_clusterinfo_up` is only refreshed every 5 minutes, do not
   use it in an alert.
+- Solr 9.1.1 freezes for good when its metrics are asked for while it loads its core (`getSegmentCount` against `SolrCore.initSearcher`).
+  Its `startupProbe` (`database.probes`) keeps the exporter away until the core answers: do not remove it, and always go through the Service.
 - The `prometheus-simple`, `grafana-simple` and `loki-simple` alveoli of Bundlebee are development setups (`admin`/`admin`,
   NodePort, `nodes/proxy`, no volume, no alert): not used here.
 
