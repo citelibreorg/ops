@@ -29,6 +29,8 @@
         "database.volumeMount": "/var/lib/mysql",
         "database.port.name": "mariadb-port",
         "database.args": "\"--explicit-defaults-for-timestamp=ON\"",
+        "//": "over TCP: not ready while the image prepares the data directory. No restart by Kubernetes, it could cut a recovery",
+        "database.probes": "\"readinessProbe\":{\"exec\":{\"command\":[\"sh\",\"-c\",\"MYSQL_PWD=$MARIADB_ROOT_PASSWORD exec mariadb-admin ping -h127.0.0.1 -uroot --connect-timeout=3 --silent\"]},\"periodSeconds\":5,\"timeoutSeconds\":5,\"failureThreshold\":3},",
         "database.resources.limits.memory": "{{citelibre-mariadb.resources.limits.memory:-512Mi}}"
       }
     },
@@ -59,6 +61,8 @@
         "database.port": "9200",
         "database.targetPort": "9200",
         "database.volumeMount": "/usr/share/elasticsearch/data",
+        "//": "answers 503 until the node has joined its cluster. No restart by Kubernetes, it could cut a recovery",
+        "database.probes": "\"readinessProbe\":{\"exec\":{\"command\":[\"sh\",\"-c\",\"for s in http https; do case $(curl -sk -m 2 -o /dev/null -w '%{http_code}' \\\"$s://localhost:9200/_cluster/health?timeout=1s\\\") in 200|401) exit 0;; esac; done; exit 1\"]},\"periodSeconds\":5,\"timeoutSeconds\":5,\"failureThreshold\":3},",
         "database.resources.limits.memory": "{{citelibre-elasticsearch.resources.limits.memory:-768Mi}}",
         "database.port.name": "es-port"
       }
